@@ -87,7 +87,7 @@ The Crop guide panel generates simple, step-by-step cultivation advice in the se
 
 ### Project hero artwork
 
-![Krishi Sathi hero artwork](static/images/hero.svg)
+![Krishi Sathi hero artwork](static/images/hero.jpg)
 
 The interface uses a simple, agricultural visual theme designed to remain easy to understand on desktop and mobile screens.
 
