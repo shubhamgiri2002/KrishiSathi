@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#f3f7f2"/>
+  <rect width="1280" height="170" fill="#14532d"/>
+  <rect y="162" width="1280" height="8" fill="#e9a800"/>
+  <text x="90" y="88" fill="#ffffff" font-family="Arial, sans-serif" font-size="42" font-weight="700">Krishi Sathi</text>
+  <text x="90" y="127" fill="#d8eadf" font-family="Arial, sans-serif" font-size="22">Your farming companion</text>
+
+  <rect x="90" y="215" width="1100" height="84" rx="18" fill="#ffffff"/>
+  <rect x="120" y="240" width="120" height="34" rx="8" fill="#e9a800"/>
+  <text x="180" y="263" text-anchor="middle" fill="#173321" font-family="Arial, sans-serif" font-size="18" font-weight="700">Ask</text>
+  <rect x="250" y="240" width="150" height="34" rx="8" fill="#14532d"/>
+  <text x="325" y="263" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="18">Weather</text>
+  <rect x="410" y="240" width="150" height="34" rx="8" fill="#14532d"/>
+  <text x="485" y="263" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="18">Leaf check</text>
+  <rect x="570" y="240" width="150" height="34" rx="8" fill="#14532d"/>
+  <text x="645" y="263" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="18">Crop choice</text>
+  <rect x="730" y="240" width="150" height="34" rx="8" fill="#14532d"/>
+  <text x="805" y="263" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="18">Crop guide</text>
+
+  <rect x="90" y="335" width="1100" height="300" rx="18" fill="#ffffff"/>
+  <text x="130" y="390" fill="#173321" font-family="Arial, sans-serif" font-size="30" font-weight="700">Ask a farming question</text>
+  <rect x="130" y="425" width="760" height="62" rx="10" fill="#ffffff" stroke="#9bb5a1" stroke-width="2"/>
+  <text x="155" y="464" fill="#668170" font-family="Arial, sans-serif" font-size="20">When should I water wheat?</text>
+  <rect x="910" y="425" width="150" height="62" rx="10" fill="#14532d"/>
+  <text x="985" y="464" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="20" font-weight="700">Ask</text>
+  <rect x="130" y="520" width="930" height="82" rx="10" fill="#f3f7f2"/>
+  <text x="155" y="555" fill="#173321" font-family="Arial, sans-serif" font-size="19">AI-powered guidance for crops, weather, diseases, and field decisions.</text>
+  <text x="155" y="585" fill="#668170" font-family="Arial, sans-serif" font-size="17">Available in English, Hindi, Odia, Bengali, and Kannada.</text>
+</svg>
