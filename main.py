@@ -8,7 +8,7 @@ from google.genai import types
 
 load_dotenv()
 app = FastAPI(title="Krishi Sathi")
-MODEL = os.getenv("GEMINI_MODEL", "gemini-flash-latest")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 RULES = ("You are Krishi Sathi, a farming assistant for Indian farmers. Reply only in {lang}, in simple words. "
          "Say when you are unsure. Never guess pesticide doses: tell the farmer to follow the product label "
          "and confirm with the local Krishi Vigyan Kendra or Kisan Call Centre (1800-180-1551).")
