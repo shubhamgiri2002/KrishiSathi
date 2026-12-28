@@ -1,5 +1,7 @@
 import json, os, re, pathlib, httpx
 from datetime import date
+from math import asin, cos, radians, sin, sqrt
+from urllib.parse import quote
 from dotenv import load_dotenv
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -20,6 +22,9 @@ with FERTILIZER_PATH.open(encoding="utf-8") as fertilizer_file:
 IRRIGATION_PATH = pathlib.Path(__file__).resolve().parent / "irrigation.json"
 with IRRIGATION_PATH.open(encoding="utf-8") as irrigation_file:
     IRRIGATION_DATA = json.load(irrigation_file)
+PLACES_PATH = pathlib.Path(__file__).resolve().parent / "places.json"
+with PLACES_PATH.open(encoding="utf-8") as places_file:
+    PLACES_DATA = json.load(places_file)
 RULES = (
     "You are Krishi Sathi, a farming assistant for Indian farmers. Reply only in {lang}, in simple words. "
     "Only answer questions about farming or this website's features. Allowed topics include crops, soil, seeds, "
@@ -83,6 +88,12 @@ class IrrigationQuery(BaseModel):
     location: str = Field(default="", max_length=150)
     lat: float | None = Field(default=None, ge=-90, le=90)
     lon: float | None = Field(default=None, ge=-180, le=180)
+
+class NearbyQuery(BaseModel):
+    location: str = Field(default="", max_length=150)
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lon: float | None = Field(default=None, ge=-180, le=180)
+    lang: str = Field(default="English", max_length=50)
 
 @app.post("/api/chat")
 def chat(c: Chat):
@@ -484,6 +495,123 @@ async def irrigation(query: IrrigationQuery):
             "This is a planning aid based on the stored FAO crop schedule and "
             "Open-Meteo forecast. Confirm timing and amount with your local "
             "Krishi Vigyan Kendra."
+        ),
+    }
+
+def haversine_km(lat1, lon1, lat2, lon2):
+    lat1, lon1, lat2, lon2 = map(radians, (lat1, lon1, lat2, lon2))
+    delta_lat, delta_lon = lat2 - lat1, lon2 - lon1
+    value = sin(delta_lat / 2) ** 2 + cos(lat1) * cos(lat2) * sin(delta_lon / 2) ** 2
+    return 6371 * 2 * asin(sqrt(value))
+
+@app.post("/api/nearby")
+async def nearby(query: NearbyQuery):
+    if query.lat is None and query.lon is None and len(query.location.strip()) < 2:
+        raise HTTPException(400, "Provide a location name or current coordinates.")
+    if (query.lat is None) != (query.lon is None):
+        raise HTTPException(400, "Both latitude and longitude are required.")
+
+    try:
+        async with httpx.AsyncClient(timeout=15) as h:
+            if query.lat is not None and query.lon is not None:
+                lat, lon = query.lat, query.lon
+                reverse = await h.get(
+                    "https://api.bigdatacloud.net/data/reverse-geocode-client",
+                    params={
+                        "latitude": lat,
+                        "longitude": lon,
+                        "localityLanguage": "en",
+                    },
+                )
+                reverse.raise_for_status()
+                place = reverse.json()
+                location_name = ", ".join(filter(None, (
+                    place.get("city") or place.get("locality"),
+                    place.get("principalSubdivision"),
+                    place.get("countryName"),
+                ))) or f"Your location ({lat:.2f}, {lon:.2f})"
+            else:
+                geocode = await h.get(
+                    "https://geocoding-api.open-meteo.com/v1/search",
+                    params={
+                        "name": query.location.strip(),
+                        "count": 1,
+                        "countryCode": "IN",
+                        "language": "en",
+                    },
+                )
+                geocode.raise_for_status()
+                results = geocode.json().get("results")
+                if not results:
+                    raise HTTPException(404, "Location not found. Try a village, town or district.")
+                place = results[0]
+                lat, lon = place["latitude"], place["longitude"]
+                location_name = ", ".join(filter(None, (
+                    place.get("name"), place.get("admin1"), place.get("country")
+                )))
+    except httpx.HTTPError:
+        raise HTTPException(502, "Location service is unavailable. Try again.")
+
+    results = {}
+    for place_type in ("kvk", "soil_lab", "mandi"):
+        candidates = [
+            place for place in PLACES_DATA["places"]
+            if place["type"] == place_type
+            and place.get("latitude") is not None
+            and place.get("longitude") is not None
+        ]
+        nearest = min(
+            candidates,
+            key=lambda place: haversine_km(lat, lon, place["latitude"], place["longitude"]),
+            default=None,
+        )
+        if nearest is None:
+            search_query = f"{place_type.replace('_', ' ')} near {location_name}"
+            results[place_type] = {
+                "found": False,
+                "search_url": (
+                    "https://www.google.com/maps/search/?api=1&query="
+                    + quote(search_query)
+                ),
+            }
+            continue
+
+        distance = haversine_km(
+            lat, lon, nearest["latitude"], nearest["longitude"]
+        )
+        if distance > PLACES_DATA["nearby_radius_km"]:
+            search_query = f"{place_type.replace('_', ' ')} near {location_name}"
+            results[place_type] = {
+                "found": False,
+                "search_url": (
+                    "https://www.google.com/maps/search/?api=1&query="
+                    + quote(search_query)
+                ),
+            }
+            continue
+
+        results[place_type] = {
+            "found": True,
+            "name": nearest["name"],
+            "address": nearest.get("address", ""),
+            "phone": nearest.get("phone", ""),
+            "distance_km": round(distance, 1),
+            "distance_label": "Approximate straight-line distance",
+            "directions_url": (
+                "https://www.google.com/maps/dir/?api=1&destination="
+                f"{nearest['latitude']},{nearest['longitude']}"
+            ),
+            "official_source_link": nearest.get("official_source_link", ""),
+            "last_verified": nearest.get("last_verified", ""),
+        }
+
+    return {
+        "location_name": location_name,
+        "coordinates": {"lat": lat, "lon": lon},
+        "nearby": results,
+        "disclaimer": (
+            "Distances are approximate straight-line distances. "
+            "Confirm opening hours and current details with the official source."
         ),
     }
 

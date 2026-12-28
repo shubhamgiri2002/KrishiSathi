@@ -1,0 +1,35 @@
+{
+  "nearby_radius_km": 250,
+  "places": [
+    {
+      "name": "Krishi Vigyan Kendra, Puri",
+      "type": "kvk",
+      "latitude": 19.962405486585542,
+      "longitude": 85.81983791448424,
+      "address": "Orissa University of Agriculture & Technology, Sakhigopal, Odisha - 752014",
+      "phone": "06752-273960",
+      "official_source_link": "https://www.kvkpuri.org/",
+      "last_verified": "2026-12-28"
+    },
+    {
+      "name": "Krishi Vigyan Kendra, Kendrapara",
+      "type": "kvk",
+      "latitude": 20.5240485,
+      "longitude": 86.4416211,
+      "address": "GCFR+JJ9, Jajanga, Kendrapara, Odisha - 754250",
+      "phone": "06727-274962",
+      "official_source_link": "https://www.kendraparakvk.org/",
+      "last_verified": "2026-12-28"
+    },
+    {
+      "name": "KVK Puri Soil and Water Testing Facility",
+      "type": "soil_lab",
+      "latitude": 19.962405486585542,
+      "longitude": 85.81983791448424,
+      "address": "Orissa University of Agriculture & Technology, Sakhigopal, Odisha - 752014",
+      "phone": "06752-273960",
+      "official_source_link": "https://www.kvkpuri.org/page.php?page=soil-and-water-testing-in-2024-25",
+      "last_verified": "2026-12-28"
+    }
+  ]
+}

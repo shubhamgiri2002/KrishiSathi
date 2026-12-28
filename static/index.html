@@ -171,7 +171,7 @@
       margin: auto;
       padding: 12px 0;
       display: grid;
-      grid-template-columns: repeat(8, 1fr);
+      grid-template-columns: repeat(9, 1fr);
       gap: 10px;
     }
     .tab {
@@ -671,6 +671,64 @@
     .wait .irrigation-action { color: #7a5200; background: #f8d978; }
     .irrigation-day p { margin: 6px 0; }
     .irrigation-source { color: var(--muted); }
+    .nearby-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .nearby-card {
+      padding: 22px;
+      border: 1px solid #dce9df;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255,255,255,.97), rgba(229,242,234,.93));
+      box-shadow: 0 7px 22px rgba(23,79,58,.07);
+    }
+    .nearby-type {
+      color: var(--green-700);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .nearby-card h3 { margin: 8px 0 10px; color: var(--green-800); }
+    .nearby-card p { margin: 7px 0; }
+    .nearby-distance {
+      display: inline-block;
+      margin: 10px 0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: var(--green-950);
+      background: #f8d978;
+      font-weight: 700;
+    }
+    .nearby-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .nearby-actions a {
+      display: inline-block;
+      padding: 9px 13px;
+      border-radius: 11px;
+      color: var(--white);
+      background: var(--green-800);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .nearby-actions a.secondary-link {
+      color: var(--green-800);
+      background: var(--green-100);
+      border: 1px solid #bad1c2;
+    }
+    .nearby-fallback {
+      color: var(--muted);
+      min-height: 150px;
+      display: grid;
+      align-content: center;
+    }
+    .nearby-source { color: var(--muted); font-size: 15px; }
     .crop-card {
       display: grid;
       grid-template-columns: auto 1fr;
@@ -769,7 +827,7 @@
       .forecast-grid, .crop-grid, .scheme-grid, .form-grid,
       .fertilizer-summary, .fertilizer-schedule,
       .fertilizer-result-layout, .irrigation-stage,
-      .irrigation-grid, .irrigation-result-layout { grid-template-columns: 1fr; }
+      .irrigation-grid, .irrigation-result-layout, .nearby-grid { grid-template-columns: 1fr; }
       .location-control { flex-direction: column; }
       .forecast-card { display: grid; grid-template-columns: auto 1fr; gap: 0 15px; }
       .forecast-card .forecast-icon { grid-row: span 4; margin: 0; }
@@ -821,6 +879,7 @@
       <button class="tab" type="button" data-panel="schemes" aria-selected="false"><span class="tab-icon">🏛️</span> Government schemes</button>
       <button class="tab" type="button" data-panel="fertilizer" aria-selected="false"><span class="tab-icon">🧪</span> Fertilizer calculator</button>
       <button class="tab" type="button" data-panel="irrigation" aria-selected="false"><span class="tab-icon">💧</span> Irrigation planner</button>
+      <button class="tab" type="button" data-panel="nearby" aria-selected="false"><span class="tab-icon">📍</span> Nearby help</button>
     </nav>
   </div>
 
@@ -1063,6 +1122,20 @@
         <div id="irrigation-output"></div>
       </div>
     </section>
+
+    <section class="panel" id="nearby" aria-labelledby="nearby-title">
+      <div class="section-heading">
+        <div><p class="eyebrow" id="nearby-eyebrow">Local farm support</p><h2 id="nearby-title">Nearby Help</h2><p id="nearby-subtitle">Find a verified KVK, soil testing lab or mandi near you.</p></div>
+      </div>
+      <div class="card card-pad">
+        <div class="input-row">
+          <label style="flex:1 1 420px" id="nearby-location-label"><span id="nearby-location-label-text">Location</span><div class="location-control"><input id="nearby-location" placeholder="Village, town or district" autocomplete="off"><button class="secondary" id="nearby-location-button" type="button">📍 Use my location</button></div></label>
+          <button class="primary" id="nearby-button" type="button">Find nearby help</button>
+        </div>
+        <div class="status" id="nearby-status" aria-live="polite"></div>
+        <div id="nearby-output"></div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -1082,6 +1155,331 @@
       const lang = () => $('lang').value.split('|');
       let history = [];
       let lastAnswer = '';
+
+      const nearbyCopy = {
+        English: {
+          eyebrow: 'Local farm support', title: 'Nearby Help',
+          subtitle: 'Find a verified KVK, soil testing lab or mandi near you.',
+          location: 'Location', useLocation: '📍 Use my location',
+          find: 'Find nearby help', nearbyAt: 'Nearby help for',
+          kvk: 'Krishi Vigyan Kendra', soilLab: 'Soil testing lab', mandi: 'Mandi',
+          approximate: 'Approximate straight-line distance',
+          phone: 'Phone', directions: 'Get directions',
+          officialSource: 'Official source', lastVerified: 'Last verified',
+          noVerified: 'No verified place found nearby.',
+          searchMaps: 'Search on Google Maps',
+          noLocation: 'Enter a village, town or district.',
+          permissionDenied: 'Location permission denied. Allow location access or type a place.',
+          unsupported: 'Location is not supported here. Type a village, town or district.',
+          locationError: 'Could not get your location. Type a village, town or district.'
+        },
+        Hindi: {
+          eyebrow: 'स्थानीय कृषि सहायता', title: 'पास की सहायता',
+          subtitle: 'अपने पास का सत्यापित KVK, मिट्टी परीक्षण प्रयोगशाला या मंडी खोजें।',
+          location: 'स्थान', useLocation: '📍 मेरा स्थान उपयोग करें',
+          find: 'पास की सहायता खोजें', nearbyAt: 'पास की सहायता',
+          kvk: 'कृषि विज्ञान केंद्र', soilLab: 'मिट्टी परीक्षण प्रयोगशाला', mandi: 'मंडी',
+          approximate: 'अनुमानित सीधी-रेखा दूरी',
+          phone: 'फोन', directions: 'दिशा-निर्देश लें',
+          officialSource: 'आधिकारिक स्रोत', lastVerified: 'अंतिम सत्यापन',
+          noVerified: 'पास में कोई सत्यापित स्थान नहीं मिला।',
+          searchMaps: 'Google Maps पर खोजें',
+          noLocation: 'गांव, शहर या जिला दर्ज करें।',
+          permissionDenied: 'स्थान अनुमति नहीं मिली। अनुमति दें या स्थान लिखें।',
+          unsupported: 'यहाँ स्थान उपलब्ध नहीं है। गांव, शहर या जिला लिखें।',
+          locationError: 'आपका स्थान नहीं मिला। गांव, शहर या जिला लिखें।'
+        },
+        Odia: {
+          eyebrow: 'ସ୍ଥାନୀୟ କୃଷି ସହାୟତା', title: 'ନିକଟସ୍ଥ ସହାୟତା',
+          subtitle: 'ଆପଣଙ୍କ ନିକଟର ଯାଞ୍ଚ ହୋଇଥିବା KVK, ମୃତ୍ତିକା ପରୀକ୍ଷା ଗର୍ଭାଗ କିମ୍ବା ମଣ୍ଡି ଖୋଜନ୍ତୁ।',
+          location: 'ସ୍ଥାନ', useLocation: '📍 ମୋର ସ୍ଥାନ ବ୍ୟବହାର କରନ୍ତୁ',
+          find: 'ନିକଟସ୍ଥ ସହାୟତା ଖୋଜନ୍ତୁ', nearbyAt: 'ନିକଟସ୍ଥ ସହାୟତା',
+          kvk: 'କୃଷି ବିଜ୍ଞାନ କେନ୍ଦ୍ର', soilLab: 'ମୃତ୍ତିକା ପରୀକ୍ଷା ଗର୍ଭାଗ', mandi: 'ମଣ୍ଡି',
+          approximate: 'ଆନୁମାନିକ ସିଧା ଦୂରତା',
+          phone: 'ଫୋନ', directions: 'ଦିଗ ଦେଖନ୍ତୁ',
+          officialSource: 'ସରକାରୀ ଉତ୍ସ', lastVerified: 'ଶେଷ ଯାଞ୍ଚ',
+          noVerified: 'ନିକଟରେ କୌଣସି ଯାଞ୍ଚ ହୋଇଥିବା ସ୍ଥାନ ମିଳିଲା ନାହିଁ।',
+          searchMaps: 'Google Maps ରେ ଖୋଜନ୍ତୁ',
+          noLocation: 'ଗାଁ, ସହର କିମ୍ବା ଜିଲ୍ଲା ଲେଖନ୍ତୁ।',
+          permissionDenied: 'ସ୍ଥାନ ଅନୁମତି ମିଳିଲା ନାହିଁ। ଅନୁମତି ଦିଅନ୍ତୁ କିମ୍ବା ସ୍ଥାନ ଲେଖନ୍ତୁ।',
+          unsupported: 'ଏଠାରେ ସ୍ଥାନ ସୁବିଧା ନାହିଁ। ଗାଁ, ସହର କିମ୍ବା ଜିଲ୍ଲା ଲେଖନ୍ତୁ।',
+          locationError: 'ଆପଣଙ୍କ ସ୍ଥାନ ମିଳିଲା ନାହିଁ। ଗାଁ, ସହର କିମ୍ବା ଜିଲ୍ଲା ଲେଖନ୍ତୁ।'
+        },
+        Bengali: {
+          eyebrow: 'স্থানীয় কৃষি সহায়তা', title: 'কাছের সহায়তা',
+          subtitle: 'আপনার কাছের যাচাইকৃত KVK, মাটি পরীক্ষার лаборатরি বা মণ্ডি খুঁজুন।',
+          location: 'স্থান', useLocation: '📍 আমার অবস্থান ব্যবহার করুন',
+          find: 'কাছের সহায়তা খুঁজুন', nearbyAt: 'কাছের সহায়তা',
+          kvk: 'কৃষি বিজ্ঞান কেন্দ্র', soilLab: 'মাটি পরীক্ষার лаборатরি', mandi: 'মণ্ডি',
+          approximate: 'আনুমানিক সরলরেখা দূরত্ব', phone: 'ফোন',
+          directions: 'দিকনির্দেশ পান', officialSource: 'সরকারি উৎস',
+          lastVerified: 'শেষ যাচাই', noVerified: 'কাছে কোনো যাচাইকৃত স্থান পাওয়া যায়নি।',
+          searchMaps: 'Google Maps-এ খুঁজুন', noLocation: 'গ্রাম, শহর বা জেলা লিখুন।',
+          permissionDenied: 'অবস্থান অনুমতি বাতিল হয়েছে। অনুমতি দিন বা স্থান লিখুন।',
+          unsupported: 'এখানে অবস্থান সাপোর্ট নেই। গ্রাম, শহর বা জেলা লিখুন।',
+          locationError: 'আপনার অবস্থান পাওয়া যায়নি। গ্রাম, শহর বা জেলা লিখুন।'
+        },
+        Kannada: {
+          eyebrow: 'ಸ್ಥಳೀಯ ಕೃಷಿ ಸಹಾಯ', title: 'ಹತ್ತಿರದ ಸಹಾಯ',
+          subtitle: 'ನಿಮ್ಮ ಹತ್ತಿರದ ಪರಿಶೀಲಿತ KVK, ಮಣ್ಣು ಪರೀಕ್ಷಾ лаборатರಿ ಅಥವಾ ಮಂಡಿ ಹುಡುಕಿ.',
+          location: 'ಸ್ಥಳ', useLocation: '📍 ನನ್ನ ಸ್ಥಳ ಬಳಸಿ',
+          find: 'ಹತ್ತಿರದ ಸಹಾಯ ಹುಡುಕಿ', nearbyAt: 'ಹತ್ತಿರದ ಸಹಾಯ',
+          kvk: 'ಕೃಷಿ ವಿಜ್ಞಾನ ಕೇಂದ್ರ', soilLab: 'ಮಣ್ಣು ಪರೀಕ್ಷಾ laboratorio', mandi: 'ಮಂಡಿ',
+          approximate: 'ಅಂದಾಜು ನೇರ ದಾರಿ ದೂರ', phone: 'ಫೋನ್',
+          directions: 'ದಿಕ್ಕುಗಳನ್ನು ಪಡೆಯಿರಿ', officialSource: 'ಅಧಿಕೃತ ಮೂಲ',
+          lastVerified: 'ಕೊನೆಯ ಪರಿಶೀಲನೆ', noVerified: 'ಹತ್ತಿರ ಪರಿಶೀಲಿತ ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ.',
+          searchMaps: 'Google Maps ನಲ್ಲಿ ಹುಡುಕಿ', noLocation: 'ಗ್ರಾಮ, ನಗರ ಅಥವಾ ಜಿಲ್ಲೆ ನಮೂದಿಸಿ.',
+          permissionDenied: 'ಸ್ಥಳ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಅನುಮತಿ ನೀಡಿ ಅಥವಾ ಸ್ಥಳವನ್ನು ಟೈಪ್ ಮಾಡಿ.',
+          unsupported: 'ಇಲ್ಲಿ ಸ್ಥಳ ಸೌಲಭ್ಯವಿಲ್ಲ. ಗ್ರಾಮ, ನಗರ ಅಥವಾ ಜಿಲ್ಲೆ ಟೈಪ್ ಮಾಡಿ.',
+          locationError: 'ನಿಮ್ಮ ಸ್ಥಳ ಸಿಗಲಿಲ್ಲ. ಗ್ರಾಮ, ನಗರ ಅಥವಾ ಜಿಲ್ಲೆ ಟೈಪ್ ಮಾಡಿ.'
+        },
+        Gujarati: {
+          eyebrow: 'સ્થાનિક કૃષિ સહાય', title: 'નજીકની સહાય',
+          subtitle: 'તમારી નજીકનો ચકાસેલ KVK, મૃદા ટેસ્ટિંગ лаборатરી અથવા મંડી શોધો.',
+          location: 'સ્થળ', useLocation: '📍 મારું સ્થળ વાપરો',
+          find: 'નજીકની સહાય શોધો', nearbyAt: 'નજીકની સહાય',
+          kvk: 'કૃષિ વિજ્ઞાન કેન્દ્ર', soilLab: 'મૃદા પરીક્ષણ лаборатરી', mandi: 'મંડી',
+          approximate: 'આనુમાનિક સીધી-રેખા અંતર', phone: 'ફોન',
+          directions: 'દિશા મેળવો', officialSource: 'સત્તાવાર સ્ત્રોત',
+          lastVerified: 'છેલ્લું ચકાસણી', noVerified: 'નજીક કોઈ ચકાસેલ સ્થળ મળ્યું નથી.',
+          searchMaps: 'Google Maps પર શોધો', noLocation: 'ગામ, શહેર અથવા জেলা લખો.',
+          permissionDenied: 'સ્થળ પરવાનગી નકારી. પરવાનગી આપો અથવા સ્થળ લખો.',
+          unsupported: 'અહીં સ્થળ ઉપલબ્ધ નથી. ગામ, શહેર અથવા జిల్లా લખો.',
+          locationError: 'તમારું સ્થળ મળ્યું નથી. ગામ, શહેર અથવા जिला લખો.'
+        },
+        Punjabi: {
+          eyebrow: 'ਸਥਾਨਕ ਖੇਤੀ ਮਦਦ', title: 'ਨੇੜਲੀ ਮਦਦ',
+          subtitle: 'ਆਪਣੇ ਨੇੜੇ ਤਸਦੀਕਸ਼ੁਦਾ KVK, मिट्टी ਟੈਸਟਿੰਗ ਲੈਬ ਜਾਂ ਮੰਡੀ ਲੱਭੋ।',
+          location: 'ਸਥਾਨ', useLocation: '📍 ਮੇਰਾ ਸਥਾਨ ਵਰਤੋ',
+          find: 'ਨੇੜਲੀ ਮਦਦ ਲੱਭੋ', nearbyAt: 'ਨੇੜਲੀ ਮਦਦ',
+          kvk: 'ਕ੍ਰਿਸ਼ੀ ਵਿਗਿਆਨ ਕੇਂਦਰ', soilLab: 'ਮਿੱਟੀ ਟੈਸਟਿੰਗ ਲੈਬ', mandi: 'ਮੰਡੀ',
+          approximate: 'ਅਨੁਮਾਨਿਤ ਸਿੱਧੀ ਦੂਰੀ', phone: 'ਫੋਨ',
+          directions: 'ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼ ਲਓ', officialSource: 'ਅਧਿਕਾਰਿਕ ਸਰੋਤ',
+          lastVerified: 'ਆਖਰੀ ਤਸਦੀਕ', noVerified: 'ਨੇੜੇ ਕੋਈ ਤਸਦੀਕਸ਼ੁਦਾ ਸਥਾਨ ਨਹੀਂ ਮਿਲਿਆ।',
+          searchMaps: 'Google Maps ’ਤੇ ਖੋਜੋ', noLocation: 'ਪਿੰਡ, ਸ਼ਹਿਰ ਜਾਂ ਜ਼ਿਲ੍ਹਾ ਲਿਖੋ।',
+          permissionDenied: 'ਸਥਾਨ ਇਜਾਜ਼ਤ ਰੱਦ ਹੋਈ। ਇਜਾਜ਼ਤ ਦਿਓ ਜਾਂ ਸਥਾਨ ਲਿਖੋ।',
+          unsupported: 'ਇੱਥੇ ਸਥਾਨ ਉਪਲਬਧ ਨਹੀਂ। ਪਿੰਡ, ਸ਼ਹਿਰ ਜਾਂ ਜ਼ਿਲ੍ਹਾ ਲਿਖੋ।',
+          locationError: 'ਤੁਹਾਡਾ ਸਥਾਨ ਨਹੀਂ ਮਿਲਿਆ। ਪਿੰਡ, ਸ਼ਹਿਰ ਜਾਂ ਜ਼ਿਲ੍ਹਾ ਲਿਖੋ।'
+        },
+        Tamil: {
+          eyebrow: 'உள்ளூர் வேளாண் உதவி', title: 'அருகிலுள்ள உதவி',
+          subtitle: 'உங்களுக்கு அருகிலுள்ள சரிபார்க்கப்பட்ட KVK, மண் ஆய்வகம் அல்லது மண்டி கண்டறியவும்.',
+          location: 'இடம்', useLocation: '📍 என் இடத்தைப் பயன்படுத்து',
+          find: 'அருகிலுள்ள உதவியைக் கண்டறி', nearbyAt: 'அருகிலுள்ள உதவி',
+          kvk: 'வேளாண் அறிவியல் மையம்', soilLab: 'மண் ஆய்வகம்', mandi: 'மண்டி',
+          approximate: 'தோராயமான நேர்கோட்டு தூரம்', phone: 'தொலைபேசி',
+          directions: 'வழி பெறுங்கள்', officialSource: 'அதிகாரப்பூர்வ மூலம்',
+          lastVerified: 'கடைசி சரிபார்ப்பு', noVerified: 'அருகில் சரிபார்க்கப்பட்ட இடம் கிடைக்கவில்லை.',
+          searchMaps: 'Google Maps-இல் தேடு', noLocation: 'கிராமம், நகரம் அல்லது மாவட்டம் உள்ளிடவும்.',
+          permissionDenied: 'இட அனுமதி மறுக்கப்பட்டது. அனுமதி அல்லது இடத்தை உள்ளிடவும்.',
+          unsupported: 'இங்கு இடம் ஆதரிக்கப்படவில்லை. கிராமம், நகரம் அல்லது மாவட்டம் உள்ளிடவும்.',
+          locationError: 'உங்கள் இடம் கிடைக்கவில்லை. கிராமம், நகரம் அல்லது மாவட்டம் உள்ளிடவும்.'
+        },
+        Telugu: {
+          eyebrow: 'స్థానిక వ్యవసాయ సహాయం', title: 'సమీప సహాయం',
+          subtitle: 'మీ సమీపంలో ధృవీకరించిన KVK, మట్టి పరీక్ష lab లేదా మార్కెట్ కనుగొనండి.',
+          location: 'స్థానం', useLocation: '📍 నా స్థానాన్ని ఉపయోగించు',
+          find: 'సమీప సహాయం కనుగొనండి', nearbyAt: 'సమీప సహాయం',
+          kvk: 'కృషి విజ్ఞాన కేంద్రం', soilLab: 'మట్టి పరీక్ష laboratory', mandi: 'మండి',
+          approximate: 'అంచనా సరళ దూరం', phone: 'ఫోన్',
+          directions: 'దిశలు పొందండి', officialSource: 'అధికారిక మూలం',
+          lastVerified: 'చివరి ధృవీకరణ', noVerified: 'సమీపంలో ధృవీకరించిన స్థలం లేదు.',
+          searchMaps: 'Google Mapsలో వెతకండి', noLocation: 'గ్రామం, పట్టణం లేదా జిల్లా నమోదు చేయండి.',
+          permissionDenied: 'స్థాన అనుమతి నిరాకరించబడింది. అనుమతి ఇవ్వండి లేదా స్థానం టైప్ చేయండి.',
+          unsupported: 'ఇక్కడ స్థాన సేవ లేదు. గ్రామం, పట్టణం లేదా జిల్లా టైప్ చేయండి.',
+          locationError: 'మీ స్థానం దొరకలేదు. గ్రామం, పట్టణం లేదా జిల్లా టైప్ చేయండి.'
+        },
+        Malayalam: {
+          eyebrow: 'പ്രാദേശിക കൃഷി സഹായം', title: 'സമീപ സഹായം',
+          subtitle: 'സമീപത്തെ പരിശോധിച്ച KVK, മണ്ണ് പരിശോധന laboratory അല്ലെങ്കിൽ മണ്ടി കണ്ടെത്തുക.',
+          location: 'സ്ഥലം', useLocation: '📍 എന്റെ സ്ഥലം ഉപയോഗിക്കുക',
+          find: 'സമീപ സഹായം കണ്ടെത്തുക', nearbyAt: 'സമീപ സഹായം',
+          kvk: 'കൃഷി വിജ്ഞാന കേന്ദ്രം', soilLab: 'മണ്ണ് പരിശോധന laboratory', mandi: 'മണ്ടി',
+          approximate: 'ഏകദേശ നേർരേഖ ദൂരം', phone: 'ഫോൺ',
+          directions: 'ദിശ കണ്ടെത്തുക', officialSource: 'ഔദ്യോഗിക ഉറവിടം',
+          lastVerified: 'അവസാന പരിശോധന', noVerified: 'സമീപത്ത് പരിശോധിച്ച സ്ഥലം കണ്ടെത്തിയില്ല.',
+          searchMaps: 'Google Maps-ൽ തിരയുക', noLocation: 'ഗ്രാമം, പട്ടണം അല്ലെങ്കിൽ ജില്ല লিখുക.',
+          permissionDenied: 'സ്ഥല അനുമതി നിഷേധിച്ചു. അനുമതി നൽകുക അല്ലെങ്കിൽ സ്ഥലം লিখുക.',
+          unsupported: 'ഇവിടെ സ്ഥലം ലഭ്യമല്ല. ഗ്രാമം, പട്ടണം അല്ലെങ്കിൽ ജില്ല എഴുതുക.',
+          locationError: 'നിങ്ങളുടെ സ്ഥലം കണ്ടെത്താനായില്ല. ഗ്രാമം, പട്ടണം അല്ലെങ്കിൽ ജില്ല എഴുതുക.'
+        },
+        Urdu: {
+          eyebrow: 'مقامی زرعی مدد', title: 'قریبی مدد',
+          subtitle: 'اپنے قریب تصدیق شدہ KVK، مٹی ٹیسٹنگ لیب یا منڈی تلاش کریں۔',
+          location: 'مقام', useLocation: '📍 میرا مقام استعمال کریں',
+          find: 'قریبی مدد تلاش کریں', nearbyAt: 'قریبی مدد',
+          kvk: 'کِشتی سائنس سینٹر', soilLab: 'مٹی ٹیسٹنگ لیب', mandi: 'منڈی',
+          approximate: 'تخمینی سیدھی لائن فاصلہ', phone: 'فون',
+          directions: 'راہ حاصل کریں', officialSource: 'سرکاری ذریعہ',
+          lastVerified: 'آخری تصدیق', noVerified: 'قریب کوئی تصدیق شدہ جگہ نہیں ملی۔',
+          searchMaps: 'Google Maps پر تلاش کریں', noLocation: 'گاؤں، شہر یا ضلع لکھیں۔',
+          permissionDenied: 'مقام کی اجازت نہیں ملی۔ اجازت دیں یا مقام لکھیں۔',
+          unsupported: 'یہاں مقام دستیاب نہیں۔ گاؤں، شہر یا ضلع لکھیں۔',
+          locationError: 'آپ کا مقام نہیں ملا۔ گاؤں، شہر یا ضلع لکھیں۔'
+        },
+        Marathi: {
+          eyebrow: 'स्थानिक कृषी मदत', title: 'जवळची मदत',
+          subtitle: 'तुमच्या जवळचा पडताळलेला KVK, माती चाचणी प्रयोगशाळा किंवा मंडी शोधा.',
+          location: 'स्थान', useLocation: '📍 माझे स्थान वापरा',
+          find: 'जवळची मदत शोधा', nearbyAt: 'जवळची मदत',
+          kvk: 'कृषि विज्ञान केंद्र', soilLab: 'माती चाचणी प्रयोगशाळा', mandi: 'मंडी',
+          approximate: 'अंदाजे सरळ रेषेचे अंतर', phone: 'फोन',
+          directions: 'दिशा मिळवा', officialSource: 'अधिकृत स्रोत',
+          lastVerified: 'शेवटची पडताळणी', noVerified: 'जवळ पडताळलेले ठिकाण सापडले नाही.',
+          searchMaps: 'Google Maps वर शोधा', noLocation: 'गाव, शहर किंवा जिल्हा लिहा.',
+          permissionDenied: 'स्थान परवानगी नाकारली. परवानगी द्या किंवा स्थान लिहा.',
+          unsupported: 'येथे स्थान उपलब्ध नाही. गाव, शहर किंवा जिल्हा लिहा.',
+          locationError: 'तुमचे स्थान सापडले नाही. गाव, शहर किंवा जिल्हा लिहा.'
+        }
+      };
+
+      function nearbyText(key) {
+        const selected = nearbyCopy[lang()[0]] || nearbyCopy.English;
+        return selected[key] || nearbyCopy.English[key] || key;
+      }
+
+      function updateNearbyLanguage() {
+        $('nearby-eyebrow').textContent = nearbyText('eyebrow');
+        $('nearby-title').textContent = nearbyText('title');
+        $('nearby-subtitle').textContent = nearbyText('subtitle');
+        $('nearby-location-label-text').textContent = nearbyText('location');
+        $('nearby-location').placeholder = nearbyText('location');
+        $('nearby-location-button').textContent = nearbyText('useLocation');
+        $('nearby-button').textContent = nearbyText('find');
+      }
+
+      function renderNearby(data) {
+        const output = $('nearby-output');
+        output.replaceChildren();
+        const heading = document.createElement('h3');
+        heading.textContent = `${nearbyText('nearbyAt')} ${data.location_name}`;
+        heading.style.marginTop = '24px';
+        output.append(heading);
+
+        const grid = document.createElement('div');
+        grid.className = 'nearby-grid';
+        const types = [
+          ['kvk', nearbyText('kvk')],
+          ['soil_lab', nearbyText('soilLab')],
+          ['mandi', nearbyText('mandi')]
+        ];
+        types.forEach(([type, label]) => {
+          const item = data.nearby[type];
+          const card = document.createElement('article');
+          card.className = 'nearby-card';
+          const typeLabel = document.createElement('div');
+          typeLabel.className = 'nearby-type';
+          typeLabel.textContent = label;
+          card.append(typeLabel);
+
+          if (!item.found) {
+            const fallback = document.createElement('div');
+            fallback.className = 'nearby-fallback';
+            const message = document.createElement('p');
+            message.textContent = nearbyText('noVerified');
+            const search = document.createElement('a');
+            search.href = item.search_url;
+            search.target = '_blank';
+            search.rel = 'noopener noreferrer';
+            search.textContent = nearbyText('searchMaps');
+            fallback.append(message, search);
+            card.append(fallback);
+          } else {
+            const name = document.createElement('h3');
+            name.textContent = item.name;
+            card.append(name);
+            if (item.address) {
+              const address = document.createElement('p');
+              address.textContent = item.address;
+              card.append(address);
+            }
+            if (item.phone) {
+              const phone = document.createElement('p');
+              phone.textContent = `${nearbyText('phone')}: ${item.phone}`;
+              card.append(phone);
+            }
+            const distance = document.createElement('div');
+            distance.className = 'nearby-distance';
+            distance.textContent = `${item.distance_km} km · ${nearbyText('approximate')}`;
+            card.append(distance);
+            const actions = document.createElement('div');
+            actions.className = 'nearby-actions';
+            const directions = document.createElement('a');
+            directions.href = item.directions_url;
+            directions.target = '_blank';
+            directions.rel = 'noopener noreferrer';
+            directions.textContent = nearbyText('directions');
+            actions.append(directions);
+            if (item.official_source_link) {
+              const source = document.createElement('a');
+              source.className = 'secondary-link';
+              source.href = item.official_source_link;
+              source.target = '_blank';
+              source.rel = 'noopener noreferrer';
+              source.textContent = nearbyText('officialSource');
+              actions.append(source);
+            }
+            card.append(actions);
+            if (item.last_verified) {
+              const verified = document.createElement('p');
+              verified.className = 'nearby-source';
+              verified.textContent = `${nearbyText('lastVerified')}: ${item.last_verified}`;
+              card.append(verified);
+            }
+          }
+          grid.append(card);
+        });
+        output.append(grid);
+        const disclaimer = document.createElement('p');
+        disclaimer.className = 'nearby-source';
+        disclaimer.textContent = data.disclaimer;
+        output.append(disclaimer);
+      }
+
+      async function findNearby(lat = null, lon = null) {
+        const location = $('nearby-location').value.trim();
+        if (!location && lat === null) {
+          setError('nearby-status', nearbyText('noLocation'));
+          $('nearby-location').focus();
+          return;
+        }
+        const data = await api('/api/nearby', 'nearby-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            location,
+            lat,
+            lon,
+            lang: lang()[0]
+          })
+        });
+        if (data) renderNearby(data);
+      }
+
+      function useNearbyLocation() {
+        if (!navigator.geolocation) {
+          setError('nearby-status', nearbyText('unsupported'));
+          return;
+        }
+        setLoading('nearby-status', true, nearbyText('useLocation'));
+        navigator.geolocation.getCurrentPosition(
+          position => {
+            const { latitude, longitude } = position.coords;
+            $('nearby-location').value =
+              `Current location (${latitude.toFixed(2)}, ${longitude.toFixed(2)})`;
+            findNearby(latitude, longitude);
+          },
+          error => {
+            const message = error.code === error.PERMISSION_DENIED
+              ? nearbyText('permissionDenied')
+              : nearbyText('locationError');
+            setError('nearby-status', message);
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+        );
+      }
+
+      updateNearbyLanguage();
 
       function showPanel(name) {
         if (name !== 'leaf') stopCamera(true);
@@ -1911,6 +2309,12 @@
       $('irrigation-location').addEventListener('keydown', e => {
         if (e.key === 'Enter') planIrrigation();
       });
+      $('nearby-button').addEventListener('click', () => findNearby());
+      $('nearby-location-button').addEventListener('click', useNearbyLocation);
+      $('nearby-location').addEventListener('keydown', e => {
+        if (e.key === 'Enter') findNearby();
+      });
+      $('lang').addEventListener('change', updateNearbyLanguage);
       $('fertilizer-crop').addEventListener('change', () => {
         const manual = $('fertilizer-crop').value === 'manual';
         $('fertilizer-manual-label').hidden = !manual;

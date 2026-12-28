@@ -1,118 +1,132 @@
 # Architecture Diagram
 
-Krishi Sathi is a small FastAPI application with a static browser interface. It uses Gemini for generated answers and Open-Meteo for weather data.
+KrishiSathi AI is a FastAPI application with a static browser frontend. It uses
+deterministic JSON data for selected features and external APIs for AI, weather,
+reverse geocoding, and directions.
 
 ## Application Architecture
 
 <!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
 ```mermaid
 flowchart TD
-    subgraph Client["Client Layer"]
-        Browser["Web Browser"]
-        UI["Static HTML and JavaScript"]
-    end
-    subgraph App["FastAPI Application"]
-        Routes["API Routes"]
-        Chat["Chat and Retrieval"]
-        Crop["Crop Recommendation"]
-        Weather["Weather Adapter"]
-    end
-    subgraph Local["Local Resources"]
-        Notes[("Knowledge Text Files")]
-        Env[("Environment Configuration")]
-    end
-    subgraph External["External Services"]
-        Gemini["Google Gemini API"]
-        Meteo["Open-Meteo APIs"]
+    subgraph Client["Browser and UI"]
+        uBrowser["Web Browser"]
+        uStatic["Static HTML CSS JavaScript"]
     end
 
-    Browser -->|"opens app"| UI
-    UI -->|"HTTP requests"| Routes
-    Routes -->|"chat and guide"| Chat
-    Routes -->|"crop lookup"| Crop
-    Routes -->|"forecast request"| Weather
-    Chat -->|"retrieves context"| Notes
-    Chat -->|"generates answer"| Gemini
-    Weather -->|"geocoding and forecast"| Meteo
-    Routes -->|"reads settings"| Env
+    subgraph App["FastAPI Application"]
+        aRoutes["API Routes"]
+        aValidation["Pydantic Validation"]
+        aLogic["Planning and Distance Logic"]
+        aStatic["StaticFiles Server"]
+    end
+
+    subgraph Data["Local JSON Data"]
+        dSchemes[("schemes.json")]
+        dFertilizer[("fertilizers.json")]
+        dIrrigation[("irrigation.json")]
+        dPlaces[("places.json")]
+    end
+
+    subgraph External["External Services"]
+        eGemini["Google Gemini"]
+        eWeather["Open-Meteo"]
+        eReverse["BigDataCloud"]
+        eMaps["Google Maps"]
+    end
+
+    uBrowser -->|"opens"| uStatic
+    uStatic -->|"HTTP requests"| aRoutes
+    aStatic -->|"serves UI"| uStatic
+    aRoutes -->|"validates"| aValidation
+    aRoutes -->|"runs calculations"| aLogic
+    aRoutes -->|"reads"| dSchemes
+    aRoutes -->|"reads"| dFertilizer
+    aRoutes -->|"reads"| dIrrigation
+    aRoutes -->|"reads"| dPlaces
+    aRoutes -->|"AI prompts"| eGemini
+    aRoutes -->|"forecast requests"| eWeather
+    aRoutes -->|"reverse geocoding"| eReverse
+    uBrowser -->|"directions"| eMaps
 ```
 
 ### Technology Stack Summary
 
 | Layer | Technology | Version | Purpose |
 |---|---|---|---|
-| Browser | HTML, CSS, JavaScript | Current browser APIs | User interface and speech features |
+| Browser | HTML, CSS, JavaScript | Current browser APIs | User interface and browser features |
 | Application | Python | 3.10 or later | Backend runtime |
-| Web framework | FastAPI | Requirements version | REST endpoints and file uploads |
+| Web framework | FastAPI | Requirements version | REST endpoints and uploads |
 | Server | Uvicorn | Requirements version | ASGI development server |
-| AI | Google Gemini SDK | Requirements version | Generated farming guidance |
-| Weather | Open-Meteo | External API | Geocoding and forecasts |
-| Configuration | python-dotenv | Requirements version | Local environment variables |
+| Validation | Pydantic | Requirements version | Request validation |
+| AI | Google Gemini SDK | Requirements version | Generated answers and leaf analysis |
+| Weather | Open-Meteo | External API | Weather and evapotranspiration |
+| Configuration | python-dotenv | Requirements version | Environment variables |
 
-### Data Storage & External Services
+### Data Storage and External Services
 
-The app has no database. Trusted farming notes are plain `.txt` files in `knowledge/`, and secrets are read from `.env`. Gemini handles generated text and image analysis. Open-Meteo supplies place coordinates and weather forecasts.
+The app has no database. Deterministic application data is stored in JSON files,
+while trusted chat notes are plain text files in `knowledge/`. Gemini generates
+chat, guide, and leaf answers. Open-Meteo supplies weather and forecast data.
+BigDataCloud converts coordinates to readable locations. Google Maps opens
+directions and fallback searches.
 
 ### Key Architectural Decisions
 
-- Uses FastAPI route handlers with a thin static frontend.
-- Retrieves trusted local notes before AI chat requests.
-- Keeps API keys and model configuration outside source code.
+- Keeps the frontend in a single static HTML file with no Node.js build step.
+- Uses JSON files for source-backed values that AI must not invent.
+- Uses FastAPI route handlers with Pydantic request validation.
+- Uses browser camera, geolocation, speech recognition, and speech synthesis.
 
 ## Component Relationships
 
 <!-- mermaid-checked: no \n, no em-dash/en-dash, no {} in labels, subgraphs are id["label"], arrows are -->|"label"|, all subgraphs closed by end, ids unique -->
 ```mermaid
 flowchart LR
-    subgraph PresentationLayer["Presentation"]
-        cBrowser["Browser"]
-        cStatic["Static Interface"]
-    end
-    subgraph ApiLayer["API Layer"]
-        cChat["Chat Endpoint"]
-        cDisease["Disease Endpoint"]
-        cGuide["Guide Endpoint"]
-        cRecommend["Recommendation Endpoint"]
-        cWeather["Weather Endpoint"]
-    end
-    subgraph LogicLayer["Application Logic"]
-        cAsk["AI Request Helper"]
-        cRetrieve["Knowledge Retrieval"]
-        cCrops["Crop Matching"]
-        cForecast["Forecast Processing"]
-    end
-    subgraph InfraLayer["External Services"]
-        cGemini["Gemini"]
-        cMeteo["Open-Meteo"]
+    subgraph Presentation["Presentation"]
+        cBrowser["Browser UI"]
+        cTabs["Tabs and Forms"]
     end
 
-    cBrowser -->|"user action"| cStatic
-    cStatic -->|"REST request"| cChat
-    cStatic -->|"multipart upload"| cDisease
-    cStatic -->|"GET request"| cGuide
-    cStatic -->|"GET request"| cRecommend
-    cStatic -->|"GET request"| cWeather
-    cChat -->|"build prompt"| cRetrieve
-    cChat -->|"generate response"| cAsk
-    cDisease -->|"image and prompt"| cAsk
-    cGuide -->|"crop prompt"| cAsk
-    cRecommend -->|"field inputs"| cCrops
-    cWeather -->|"coordinates"| cForecast
-    cAsk -->|"AI generation"| cGemini
-    cForecast -->|"weather APIs"| cMeteo
+    subgraph Api["FastAPI API"]
+        cRoutes["API Routes"]
+        cValidation["Pydantic Models"]
+        cHelpers["Haversine and Stage Helpers"]
+    end
+
+    subgraph Storage["Local Data"]
+        cJson[("JSON Stores")]
+    end
+
+    subgraph Services["External Services"]
+        cGemini["Gemini API"]
+        cWeather["Open-Meteo"]
+        cReverse["BigDataCloud"]
+        cMaps["Google Maps"]
+    end
+
+    cTabs -->|"collect input"| cBrowser
+    cBrowser -->|"HTTP requests"| cRoutes
+    cRoutes -->|"validate"| cValidation
+    cRoutes -->|"read"| cJson
+    cRoutes -->|"AI prompts"| cGemini
+    cRoutes -->|"forecast requests"| cWeather
+    cRoutes -->|"reverse geocoding"| cReverse
+    cRoutes -->|"directions"| cMaps
+    cHelpers -.->|"distance and stage logic"| cRoutes
 ```
 
 ### Component Inventory
 
 | Component | Layer | Type | Responsibility |
 |---|---|---|---|
-| Static Interface | Presentation | HTML and JavaScript | Collects user input and calls API endpoints |
-| Chat Endpoint | API | FastAPI route | Builds a conversational prompt |
-| Disease Endpoint | API | FastAPI route | Validates and sends a leaf image |
-| Guide Endpoint | API | FastAPI route | Creates a crop guide prompt |
-| Recommendation Endpoint | API | FastAPI route | Returns crop matches |
-| Weather Endpoint | API | FastAPI route | Gets location and forecast data |
-| AI Request Helper | Logic | Python function | Calls Gemini with safety instructions |
-| Knowledge Retrieval | Logic | Python function | Scores trusted local note chunks |
-| Crop Matching | Logic | Python function | Filters and scores crops |
-| Forecast Processing | Logic | Python function | Formats weather and field-work tips |
+| Browser UI | Presentation | HTML and JavaScript | Collects input and calls API endpoints |
+| Tabs and Forms | Presentation | DOM controls | Handles feature-specific inputs |
+| API Routes | API | FastAPI routes | Handles chat, disease, weather, schemes, fertilizer, irrigation, and nearby help |
+| Pydantic Models | API | Request models | Validates required fields and allowed values |
+| Haversine and Stage Helpers | Logic | Python functions | Calculates distance and crop stage |
+| JSON Stores | Data | JSON files | Supplies source-backed application data |
+| Gemini API | External | AI service | Generates language-specific answers |
+| Open-Meteo | External | Weather API | Supplies forecast and evapotranspiration |
+| BigDataCloud | External | Geocoding API | Converts coordinates to a location name |
+| Google Maps | External | Maps service | Opens directions and search fallback links |
