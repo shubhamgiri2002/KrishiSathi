@@ -1,0 +1,131 @@
+{
+  "fertilizer_composition": {
+    "urea": { "n": 0.46 },
+    "dap": { "n": 0.18, "p2o5": 0.46 },
+    "mop": { "k2o": 0.60 }
+  },
+  "crops": {
+    "Rice": {
+      "recommended_dose": { "n": 120, "p2o5": 60, "k2o": 40 },
+      "source": {
+        "name": "ICAR, Handbook of Agriculture",
+        "url": "https://icar.org.in/",
+        "note": "General recommended N:P2O5:K2O dose for irrigated rice."
+      },
+      "split_schedule": [
+        { "stage": "Basal", "timing": "At transplanting", "urea_fraction": 0.333333, "dap_fraction": 1.0, "mop_fraction": 1.0 },
+        { "stage": "Tillering", "timing": "About 25-30 days after transplanting", "urea_fraction": 0.333333, "dap_fraction": 0.0, "mop_fraction": 0.0 },
+        { "stage": "Panicle initiation", "timing": "About 55-60 days after transplanting", "urea_fraction": 0.333334, "dap_fraction": 0.0, "mop_fraction": 0.0 }
+      ]
+    },
+    "Wheat": {
+      "recommended_dose": { "n": 120, "p2o5": 60, "k2o": 40 },
+      "source": {
+        "name": "ICAR, Handbook of Agriculture",
+        "url": "https://icar.org.in/",
+        "note": "General recommended N:P2O5:K2O dose for irrigated wheat."
+      },
+      "split_schedule": [
+        { "stage": "Basal", "timing": "At sowing", "urea_fraction": 0.5, "dap_fraction": 1.0, "mop_fraction": 1.0 },
+        { "stage": "Crown root initiation", "timing": "About 20-25 days after sowing", "urea_fraction": 0.5, "dap_fraction": 0.0, "mop_fraction": 0.0 }
+      ]
+    },
+    "Maize": {
+      "recommended_dose": { "n": 120, "p2o5": 60, "k2o": 40 },
+      "source": {
+        "name": "ICAR, Handbook of Agriculture",
+        "url": "https://icar.org.in/",
+        "note": "General recommended N:P2O5:K2O dose for irrigated maize."
+      },
+      "split_schedule": [
+        { "stage": "Basal", "timing": "At sowing", "urea_fraction": 0.333333, "dap_fraction": 1.0, "mop_fraction": 1.0 },
+        { "stage": "Knee-high", "timing": "About 25-30 days after sowing", "urea_fraction": 0.333333, "dap_fraction": 0.0, "mop_fraction": 0.0 },
+        { "stage": "Tasseling", "timing": "About 45-50 days after sowing", "urea_fraction": 0.333334, "dap_fraction": 0.0, "mop_fraction": 0.0 }
+      ]
+    },
+    "Cotton": {
+      "recommended_dose": { "n": 120, "p2o5": 60, "k2o": 60 },
+      "source": {
+        "name": "ICAR, Handbook of Agriculture",
+        "url": "https://icar.org.in/",
+        "note": "General recommended N:P2O5:K2O dose for irrigated cotton."
+      },
+      "split_schedule": [
+        { "stage": "Basal", "timing": "At sowing", "urea_fraction": 0.333333, "dap_fraction": 1.0, "mop_fraction": 1.0 },
+        { "stage": "Square formation", "timing": "About 30-40 days after sowing", "urea_fraction": 0.333333, "dap_fraction": 0.0, "mop_fraction": 0.0 },
+        { "stage": "Flowering", "timing": "About 60-70 days after sowing", "urea_fraction": 0.333334, "dap_fraction": 0.0, "mop_fraction": 0.0 }
+      ]
+    },
+    "Groundnut": {
+      "recommended_dose": { "n": 20, "p2o5": 40, "k2o": 40 },
+      "source": {
+        "name": "ICAR, Handbook of Agriculture",
+        "url": "https://icar.org.in/",
+        "note": "General recommended N:P2O5:K2O dose for groundnut."
+      },
+      "split_schedule": [
+        { "stage": "Basal", "timing": "At sowing", "urea_fraction": 0.5, "dap_fraction": 1.0, "mop_fraction": 1.0 },
+        { "stage": "Pod formation", "timing": "About 40-45 days after sowing", "urea_fraction": 0.5, "dap_fraction": 0.0, "mop_fraction": 0.0 }
+      ]
+    },
+    "Mustard": {
+      "recommended_dose": { "n": 80, "p2o5": 40, "k2o": 40 },
+      "source": {
+        "name": "ICAR, Handbook of Agriculture",
+        "url": "https://icar.org.in/",
+        "note": "General recommended N:P2O5:K2O dose for irrigated mustard."
+      },
+      "split_schedule": [
+        { "stage": "Basal", "timing": "At sowing", "urea_fraction": 0.5, "dap_fraction": 1.0, "mop_fraction": 1.0 },
+        { "stage": "Flowering", "timing": "About 30-35 days after sowing", "urea_fraction": 0.5, "dap_fraction": 0.0, "mop_fraction": 0.0 }
+      ]
+    },
+    "Chickpea": {
+      "recommended_dose": { "n": 20, "p2o5": 40, "k2o": 20 },
+      "source": {
+        "name": "ICAR, Handbook of Agriculture",
+        "url": "https://icar.org.in/",
+        "note": "General recommended N:P2O5:K2O dose for chickpea."
+      },
+      "split_schedule": [
+        { "stage": "Basal", "timing": "At sowing", "urea_fraction": 1.0, "dap_fraction": 1.0, "mop_fraction": 1.0 }
+      ]
+    },
+    "Potato": {
+      "recommended_dose": { "n": 180, "p2o5": 80, "k2o": 100 },
+      "source": {
+        "name": "ICAR, Handbook of Agriculture",
+        "url": "https://icar.org.in/",
+        "note": "General recommended N:P2O5:K2O dose for irrigated potato."
+      },
+      "split_schedule": [
+        { "stage": "Basal", "timing": "At planting", "urea_fraction": 0.5, "dap_fraction": 1.0, "mop_fraction": 1.0 },
+        { "stage": "Earthing up", "timing": "About 25-30 days after planting", "urea_fraction": 0.5, "dap_fraction": 0.0, "mop_fraction": 0.0 }
+      ]
+    },
+    "Green gram": {
+      "recommended_dose": { "n": 20, "p2o5": 40, "k2o": 20 },
+      "source": {
+        "name": "ICAR, Handbook of Agriculture",
+        "url": "https://icar.org.in/",
+        "note": "General recommended N:P2O5:K2O dose for green gram."
+      },
+      "split_schedule": [
+        { "stage": "Basal", "timing": "At sowing", "urea_fraction": 1.0, "dap_fraction": 1.0, "mop_fraction": 1.0 }
+      ]
+    },
+    "Watermelon": {
+      "recommended_dose": { "n": 100, "p2o5": 50, "k2o": 50 },
+      "source": {
+        "name": "ICAR, Handbook of Agriculture",
+        "url": "https://icar.org.in/",
+        "note": "General recommended N:P2O5:K2O dose for watermelon."
+      },
+      "split_schedule": [
+        { "stage": "Basal", "timing": "At planting", "urea_fraction": 0.333333, "dap_fraction": 1.0, "mop_fraction": 1.0 },
+        { "stage": "Vine growth", "timing": "About 25-30 days after planting", "urea_fraction": 0.333333, "dap_fraction": 0.0, "mop_fraction": 0.0 },
+        { "stage": "Fruit development", "timing": "About 45-50 days after planting", "urea_fraction": 0.333334, "dap_fraction": 0.0, "mop_fraction": 0.0 }
+      ]
+    }
+  }
+}

@@ -171,7 +171,7 @@
       margin: auto;
       padding: 12px 0;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       gap: 10px;
     }
     .tab {
@@ -424,6 +424,59 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .camera-panel {
+      margin-top: 22px;
+      padding: 18px;
+      border: 1px solid #b8cbbd;
+      border-radius: 18px;
+      background: #f3f8f4;
+    }
+    .camera-panel[hidden] { display: none; }
+    .camera-section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .camera-section-heading h3 {
+      margin: 0;
+      color: var(--green-800);
+      font-size: 22px;
+    }
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: #9b2f20;
+      background: #fde7e3;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .live-indicator::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d9402b;
+    }
+    .camera-preview {
+      display: block;
+      width: 100%;
+      max-height: 470px;
+      object-fit: contain;
+      background: #0b3325;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .camera-preview:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+    .camera-hint {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-weight: 600;
+    }
     .preview {
       display: none;
       max-width: 100%;
@@ -449,12 +502,88 @@
       background: var(--white);
       color: var(--ink);
     }
+    .form-grid label[hidden] { display: none; }
     .crop-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 16px;
       margin-top: 24px;
     }
+    .scheme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .scheme-card {
+      padding: 22px;
+      background: linear-gradient(135deg, rgba(255,255,255,.97), rgba(229,242,234,.93));
+      border: 1px solid #dce9df;
+      border-radius: 18px;
+    }
+    .scheme-name { font-size: 24px; font-weight: 700; color: var(--green-800); }
+    .scheme-status {
+      display: inline-block;
+      margin: 8px 0 14px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: var(--green-950);
+      background: #f8d978;
+      font-weight: 700;
+    }
+    .scheme-card h4 { margin: 16px 0 5px; color: var(--green-800); }
+    .scheme-card ul { margin: 5px 0 0; padding-left: 22px; }
+    .scheme-card a { color: var(--green-700); font-weight: 700; }
+    .scheme-verified { margin-top: 14px; color: var(--muted); font-size: 15px; }
+    .fertilizer-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .fertilizer-result-layout {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) 1fr;
+      gap: 24px;
+      align-items: start;
+      margin-top: 24px;
+    }
+    .fertilizer-visual {
+      overflow: hidden;
+      border: 1px solid #dce9df;
+      border-radius: 18px;
+      background: #f3f8f4;
+      text-align: center;
+      box-shadow: 0 7px 22px rgba(23,79,58,.07);
+    }
+    .fertilizer-visual img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+    .fertilizer-visual h3 { margin: 14px 12px 16px; color: var(--green-800); }
+    .fertilizer-details .fertilizer-summary { margin-top: 0; }
+    .fertilizer-stat {
+      padding: 18px;
+      border: 1px solid #dce9df;
+      border-radius: 16px;
+      background: #f3f8f4;
+    }
+    .fertilizer-stat strong { display: block; color: var(--green-800); font-size: 28px; }
+    .fertilizer-schedule {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .fertilizer-stage {
+      padding: 18px;
+      border: 1px solid #dce9df;
+      border-radius: 16px;
+      background: var(--white);
+    }
+    .fertilizer-stage h4 { margin: 0 0 5px; color: var(--green-800); }
+    .fertilizer-source { margin-top: 18px; color: var(--muted); }
     .crop-card {
       display: grid;
       grid-template-columns: auto 1fr;
@@ -550,7 +679,9 @@
       .input-row .field, .input-row button { flex: 1 1 100%; width: 100%; }
       .weather-main { align-items: flex-start; flex-direction: column; }
       .weather-stats { grid-template-columns: 1fr 1fr; }
-      .forecast-grid, .crop-grid, .form-grid { grid-template-columns: 1fr; }
+      .forecast-grid, .crop-grid, .scheme-grid, .form-grid,
+      .fertilizer-summary, .fertilizer-schedule,
+      .fertilizer-result-layout { grid-template-columns: 1fr; }
       .forecast-card { display: grid; grid-template-columns: auto 1fr; gap: 0 15px; }
       .forecast-card .forecast-icon { grid-row: span 4; margin: 0; }
       .forecast-card .tip { grid-column: 1 / -1; }
@@ -598,6 +729,8 @@
       <button class="tab" type="button" data-panel="leaf" aria-selected="false"><span class="tab-icon">🍃</span> Leaf check</button>
       <button class="tab" type="button" data-panel="crops" aria-selected="false"><span class="tab-icon">🌾</span> Crop choice</button>
       <button class="tab" type="button" data-panel="guide" aria-selected="false"><span class="tab-icon">📖</span> Crop guide</button>
+      <button class="tab" type="button" data-panel="schemes" aria-selected="false"><span class="tab-icon">🏛️</span> Government schemes</button>
+      <button class="tab" type="button" data-panel="fertilizer" aria-selected="false"><span class="tab-icon">🧪</span> Fertilizer calculator</button>
     </nav>
   </div>
 
@@ -653,7 +786,23 @@
             <h3>Drag &amp; drop a leaf photo here</h3>
             <p>JPG, PNG or other image, under 8 MB</p>
             <label for="photo">Choose photo</label>
+            <button class="secondary" id="open-camera" type="button">Open camera</button>
             <input type="file" id="photo" accept="image/*">
+          </div>
+        </div>
+        <div class="camera-panel" id="camera-panel" hidden>
+          <div class="camera-section-heading">
+            <h3>Live video</h3>
+            <span class="live-indicator">LIVE</span>
+          </div>
+          <video class="camera-preview" id="camera-video" autoplay playsinline muted
+            tabindex="0" role="button" aria-label="Click to scan the leaf"></video>
+          <canvas id="camera-canvas" hidden></canvas>
+          <p class="camera-hint">Hold one leaf steady in good light. Click the live video or Scan leaf to capture 3 frames over about 3 seconds.</p>
+          <div class="input-row" style="margin-top:14px">
+            <button class="primary" id="scan-camera" type="button">Scan leaf</button>
+            <button class="secondary" id="switch-camera" type="button">Switch camera</button>
+            <button class="secondary" id="stop-camera" type="button">Stop camera</button>
           </div>
         </div>
         <img class="preview" id="preview" alt="Selected leaf preview">
@@ -695,6 +844,93 @@
         <div class="guide-content guide-card" id="guide-output" style="margin-top:22px"></div>
       </div>
     </section>
+
+    <section class="panel" id="schemes" aria-labelledby="schemes-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Official support</p><h2 id="schemes-title">Government schemes</h2><p>Check a preliminary list from verified scheme data, not AI-generated answers.</p></div>
+      </div>
+      <div class="card card-pad">
+        <div class="form-grid">
+          <label>State / Union Territory<select id="scheme-state">
+            <option value="">Select state or union territory</option>
+            <option>Andhra Pradesh</option>
+            <option>Arunachal Pradesh</option>
+            <option>Assam</option>
+            <option>Bihar</option>
+            <option>Chhattisgarh</option>
+            <option>Goa</option>
+            <option>Gujarat</option>
+            <option>Haryana</option>
+            <option>Himachal Pradesh</option>
+            <option>Jharkhand</option>
+            <option>Karnataka</option>
+            <option>Kerala</option>
+            <option>Madhya Pradesh</option>
+            <option>Maharashtra</option>
+            <option>Manipur</option>
+            <option>Meghalaya</option>
+            <option>Mizoram</option>
+            <option>Nagaland</option>
+            <option>Odisha</option>
+            <option>Punjab</option>
+            <option>Rajasthan</option>
+            <option>Sikkim</option>
+            <option>Tamil Nadu</option>
+            <option>Telangana</option>
+            <option>Tripura</option>
+            <option>Uttar Pradesh</option>
+            <option>Uttarakhand</option>
+            <option>West Bengal</option>
+            <option>Andaman and Nicobar Islands</option>
+            <option>Chandigarh</option>
+            <option>Dadra and Nagar Haveli and Daman and Diu</option>
+            <option>Delhi</option>
+            <option>Jammu and Kashmir</option>
+            <option>Ladakh</option>
+            <option>Lakshadweep</option>
+            <option>Puducherry</option>
+          </select></label>
+          <label>Land holding (hectares)<input id="scheme-land" type="number" min="0.01" step="0.01" value="1"></label>
+          <label>Farmer category<select id="scheme-category"><option value="small_marginal">Small/marginal farmer</option><option value="other">Other individual farmer</option><option value="tenant">Tenant farmer</option><option value="sharecropper">Sharecropper</option><option value="self_help_group">Self-help group</option></select></label>
+          <label>Crop<input id="scheme-crop" placeholder="Example: Rice" autocomplete="off"></label>
+        </div>
+        <button class="primary" id="scheme-button" type="button">Check possible schemes</button>
+        <div class="status" id="scheme-status" aria-live="polite"></div>
+        <div class="scheme-grid" id="scheme-output"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="fertilizer" aria-labelledby="fertilizer-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Stored recommendations</p><h2 id="fertilizer-title">Fertilizer calculator</h2><p>Calculate urea, DAP and MOP from an ICAR recommendation and soil test values.</p></div>
+      </div>
+      <div class="card card-pad">
+        <div class="form-grid">
+          <label>Crop<select id="fertilizer-crop">
+            <option value="Rice">Rice</option>
+            <option value="Wheat">Wheat</option>
+            <option value="Maize">Maize</option>
+            <option value="Cotton">Cotton</option>
+            <option value="Groundnut">Groundnut</option>
+            <option value="Mustard">Mustard</option>
+            <option value="Chickpea">Chickpea</option>
+            <option value="Potato">Potato</option>
+            <option value="Green gram">Green gram</option>
+            <option value="Watermelon">Watermelon</option>
+            <option value="manual">Other - write crop name</option>
+          </select></label>
+          <label id="fertilizer-manual-label" hidden>Crop name<input id="fertilizer-manual-crop" placeholder="Example: Tomato" autocomplete="off"></label>
+          <label>Land area<input id="fertilizer-area" type="number" min="0.01" step="0.01" value="1"></label>
+          <label>Area unit<select id="fertilizer-unit"><option value="acre">Acre</option><option value="hectare">Hectare</option></select></label>
+          <label>Soil test N (kg/ha)<input id="fertilizer-n" type="number" min="0" step="0.1" value="0"></label>
+          <label>Soil test P₂O₅ (kg/ha)<input id="fertilizer-p" type="number" min="0" step="0.1" value="0"></label>
+          <label>Soil test K₂O (kg/ha)<input id="fertilizer-k" type="number" min="0" step="0.1" value="0"></label>
+        </div>
+        <button class="primary" id="fertilizer-button" type="button">Calculate fertilizer</button>
+        <div class="status" id="fertilizer-status" aria-live="polite"></div>
+        <div id="fertilizer-output"></div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -716,6 +952,7 @@
       let lastAnswer = '';
 
       function showPanel(name) {
+        if (name !== 'leaf') stopCamera(true);
         document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === name));
         document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.panel === name));
         const panel = $(name);
@@ -936,6 +1173,126 @@
       }
 
       let selectedFile = null;
+      let cameraStream = null;
+      let cameraFacing = 'environment';
+      let cameraScanInProgress = false;
+
+      function stopCamera(quiet = false) {
+        if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+        const video = $('camera-video');
+        video.srcObject = null;
+        $('camera-panel').hidden = true;
+        $('open-camera').disabled = false;
+        if (!quiet) setLoading('leaf-status', false);
+      }
+
+      async function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setError('leaf-status', 'Live camera is not supported here. Use Choose photo instead.');
+          return;
+        }
+        $('open-camera').disabled = true;
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: cameraFacing },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
+            audio: false
+          });
+          cameraStream = stream;
+          const video = $('camera-video');
+          video.srcObject = stream;
+          await video.play();
+          $('camera-panel').hidden = false;
+          $('leaf-status').classList.remove('error');
+          $('leaf-status').textContent = 'Camera ready. Hold one leaf steady in good light.';
+        } catch (error) {
+          $('open-camera').disabled = false;
+          if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
+            setError('leaf-status', 'Camera permission denied. Allow camera access or use Choose photo.');
+          } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+            setError('leaf-status', 'No camera was found. Use Choose photo instead.');
+          } else if (error.name === 'NotReadableError') {
+            setError('leaf-status', 'The camera is busy or unavailable. Close other camera apps and try again.');
+          } else {
+            setError('leaf-status', 'Could not open the camera. Use Choose photo instead.');
+          }
+        }
+      }
+
+      async function switchCamera() {
+        if (!cameraStream) return;
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+        cameraFacing = cameraFacing === 'environment' ? 'user' : 'environment';
+        await startCamera();
+      }
+
+      function wait(milliseconds) {
+        return new Promise(resolve => setTimeout(resolve, milliseconds));
+      }
+
+      function canvasBlob(canvas, quality) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not encode frame.')), 'image/jpeg', quality);
+        });
+      }
+
+      async function captureCameraFrame(maxDimension = 1280, quality = .72) {
+        const video = $('camera-video');
+        if (!video.videoWidth || !video.videoHeight) {
+          throw new Error('Camera is not ready. Wait a moment and try again.');
+        }
+        const canvas = $('camera-canvas');
+        const scale = Math.min(1, maxDimension / Math.max(video.videoWidth, video.videoHeight));
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        let blob = await canvasBlob(canvas, quality);
+        if (blob.size > 1_200_000 && maxDimension > 720) {
+          blob = await captureCameraFrame(maxDimension === 1280 ? 960 : 720, .55);
+        }
+        return blob;
+      }
+
+      async function scanCamera() {
+        if (cameraScanInProgress) return;
+        if (!cameraStream) {
+          setError('leaf-status', 'Open the camera first.');
+          return;
+        }
+        cameraScanInProgress = true;
+        const frames = [];
+        $('scan-camera').disabled = true;
+        try {
+          for (let index = 0; index < 3; index += 1) {
+            if (index > 0) await wait(1400);
+            setLoading('leaf-status', true, `Capturing frame ${index + 1} of 3...`);
+            frames.push(await captureCameraFrame());
+          }
+          const totalSize = frames.reduce((sum, frame) => sum + frame.size, 0);
+          if (totalSize > 4_000_000) {
+            throw new Error('The frames are too large. Try again in better light.');
+          }
+          const form = new FormData();
+          frames.forEach((frame, index) => form.append('photos', frame, `leaf-frame-${index + 1}.jpg`));
+          form.append('lang', lang()[0]);
+          const data = await api('/api/disease', 'leaf-status', { method: 'POST', body: form });
+          if (data) {
+            $('preview').src = URL.createObjectURL(frames[0]);
+            $('preview').classList.add('visible');
+            renderAIText($('leaf-output'), data.answer);
+          }
+        } catch (error) {
+          setError('leaf-status', error.message || 'Could not scan the leaf. Please try again.');
+        } finally {
+          cameraScanInProgress = false;
+          $('scan-camera').disabled = false;
+        }
+      }
       function selectFile(file) {
         if (!file) return;
         if (!file.type.startsWith('image/')) {
@@ -1009,6 +1366,23 @@
         return map[name] || '🌱';
       }
 
+      function cropIllustration(name) {
+        const safeName = name.replace(/[&<>"']/g, char => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
+        })[char]);
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+          <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop stop-color="#e5f2ea"/><stop offset="1" stop-color="#86c7e3"/>
+          </linearGradient></defs>
+          <rect width="400" height="300" rx="28" fill="url(#bg)"/>
+          <circle cx="200" cy="130" r="82" fill="#fff" opacity=".78"/>
+          <text x="200" y="160" text-anchor="middle" font-size="108">${cropEmoji(name)}</text>
+          <text x="200" y="265" text-anchor="middle" fill="#174f3a"
+            font-family="Arial,sans-serif" font-size="30" font-weight="700">${safeName}</text>
+        </svg>`;
+        return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+      }
+
       function renderCrops(data) {
         const output = $('crop-output');
         output.replaceChildren();
@@ -1064,6 +1438,167 @@
         if (data) renderAIText($('guide-output'), data.answer);
       }
 
+      function addList(container, heading, items) {
+        const title = document.createElement('h4');
+        title.textContent = heading;
+        const list = document.createElement('ul');
+        items.forEach(item => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          list.append(li);
+        });
+        container.append(title, list);
+      }
+
+      function renderSchemes(data) {
+        const output = $('scheme-output');
+        output.replaceChildren();
+        if (!data.schemes.length) {
+          const empty = document.createElement('p');
+          empty.textContent = 'No scheme in the stored list matches these inputs. Check the official state department for other options.';
+          output.append(empty);
+          return;
+        }
+        data.schemes.forEach(scheme => {
+          const card = document.createElement('article');
+          card.className = 'scheme-card';
+          const name = document.createElement('div');
+          name.className = 'scheme-name';
+          name.textContent = scheme.name;
+          const status = document.createElement('div');
+          status.className = 'scheme-status';
+          status.textContent = scheme.status;
+          card.append(name, status);
+          addList(card, 'Benefits', scheme.benefits);
+          addList(card, 'Main conditions', scheme.main_conditions);
+          addList(card, 'Documents needed', scheme.documents_needed);
+          const link = document.createElement('a');
+          link.href = scheme.official_link;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Open official scheme page';
+          card.append(link);
+          const verified = document.createElement('div');
+          verified.className = 'scheme-verified';
+          verified.textContent = `Last verified: ${scheme.last_verified}`;
+          card.append(verified);
+          output.append(card);
+        });
+      }
+
+      async function checkSchemes() {
+        const state = $('scheme-state').value.trim();
+        const crop = $('scheme-crop').value.trim();
+        const land = Number($('scheme-land').value);
+        if (!state || !crop || !Number.isFinite(land) || land <= 0) {
+          setError('scheme-status', 'Enter a state, a crop and a land holding greater than zero.');
+          return;
+        }
+        const data = await api('/api/schemes', 'scheme-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            state,
+            land_holding: land,
+            farmer_category: $('scheme-category').value,
+            crop
+          })
+        });
+        if (data) renderSchemes(data);
+      }
+
+      function renderFertilizer(data) {
+        const output = $('fertilizer-output');
+        output.replaceChildren();
+        const layout = document.createElement('div');
+        layout.className = 'fertilizer-result-layout';
+        const visual = document.createElement('article');
+        visual.className = 'fertilizer-visual';
+        const image = document.createElement('img');
+        image.src = cropIllustration(data.crop);
+        image.alt = `${data.crop} crop illustration`;
+        const cropName = document.createElement('h3');
+        cropName.textContent = data.crop;
+        visual.append(image, cropName);
+
+        const details = document.createElement('div');
+        details.className = 'fertilizer-details';
+        const summary = document.createElement('div');
+        summary.className = 'fertilizer-summary';
+        [['Urea', data.fertilizer_quantities.total_for_area.urea],
+         ['DAP', data.fertilizer_quantities.total_for_area.dap],
+         ['MOP', data.fertilizer_quantities.total_for_area.mop]].forEach(([name, value]) => {
+          const stat = document.createElement('div');
+          stat.className = 'fertilizer-stat';
+          const label = document.createElement('span');
+          label.textContent = name;
+          const amount = document.createElement('strong');
+          amount.textContent = `${value} kg`;
+          stat.append(label, amount);
+          summary.append(stat);
+        });
+        details.append(summary);
+
+        const schedule = document.createElement('div');
+        schedule.className = 'fertilizer-schedule';
+        data.split_schedule.forEach(stage => {
+          const card = document.createElement('article');
+          card.className = 'fertilizer-stage';
+          const heading = document.createElement('h4');
+          heading.textContent = stage.stage;
+          const timing = document.createElement('p');
+          timing.textContent = stage.timing;
+          const quantities = document.createElement('p');
+          quantities.textContent = `Urea: ${stage.urea} kg | DAP: ${stage.dap} kg | MOP: ${stage.mop} kg`;
+          card.append(heading, timing, quantities);
+          schedule.append(card);
+        });
+        details.append(schedule);
+        layout.append(visual, details);
+        output.append(layout);
+
+        const source = document.createElement('p');
+        source.className = 'fertilizer-source';
+        const sourceLink = document.createElement('a');
+        sourceLink.href = data.source.url;
+        sourceLink.target = '_blank';
+        sourceLink.rel = 'noopener noreferrer';
+        sourceLink.textContent = data.source.name;
+        source.append(document.createTextNode(`Source: `), sourceLink, document.createTextNode(` — ${data.source.note}`));
+        const warning = document.createElement('p');
+        warning.className = 'fertilizer-source';
+        warning.textContent = data.disclaimer;
+        output.append(source, warning);
+      }
+
+      async function calculateFertilizer() {
+        const area = Number($('fertilizer-area').value);
+        if (!Number.isFinite(area) || area <= 0) {
+          setError('fertilizer-status', 'Enter a land area greater than zero.');
+          return;
+        }
+        const selectedCrop = $('fertilizer-crop').value;
+        const manualCrop = $('fertilizer-manual-crop').value.trim();
+        if (selectedCrop === 'manual' && !manualCrop) {
+          setError('fertilizer-status', 'Write the crop name first.');
+          $('fertilizer-manual-crop').focus();
+          return;
+        }
+        const data = await api('/api/fertilizer', 'fertilizer-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            crop: selectedCrop === 'manual' ? manualCrop : selectedCrop,
+            area,
+            unit: $('fertilizer-unit').value,
+            soil_test_n: Number($('fertilizer-n').value),
+            soil_test_p: Number($('fertilizer-p').value),
+            soil_test_k: Number($('fertilizer-k').value)
+          })
+        });
+        if (data) renderFertilizer(data);
+      }
+
       $('ask-button').addEventListener('click', send);
       $('q').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
       $('listen-button').addEventListener('click', listen);
@@ -1080,9 +1615,30 @@
       $('location-button').addEventListener('click', locate);
       $('photo').addEventListener('change', e => selectFile(e.target.files[0]));
       $('leaf-button').addEventListener('click', leaf);
+      $('open-camera').addEventListener('click', startCamera);
+      $('scan-camera').addEventListener('click', scanCamera);
+      $('camera-video').addEventListener('click', scanCamera);
+      $('camera-video').addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          scanCamera();
+        }
+      });
+      $('switch-camera').addEventListener('click', switchCamera);
+      $('stop-camera').addEventListener('click', () => stopCamera(false));
       $('recommend-button').addEventListener('click', recommend);
       $('guide-button').addEventListener('click', guide);
       $('crop').addEventListener('keydown', e => { if (e.key === 'Enter') guide(); });
+      $('scheme-button').addEventListener('click', checkSchemes);
+      $('fertilizer-button').addEventListener('click', calculateFertilizer);
+      $('fertilizer-crop').addEventListener('change', () => {
+        const manual = $('fertilizer-crop').value === 'manual';
+        $('fertilizer-manual-label').hidden = !manual;
+        if (manual) $('fertilizer-manual-crop').focus();
+      });
+      $('fertilizer-manual-crop').addEventListener('keydown', e => {
+        if (e.key === 'Enter') calculateFertilizer();
+      });
 
       const dropZone = $('drop-zone');
       ['dragenter', 'dragover'].forEach(name => dropZone.addEventListener(name, e => {
@@ -1094,6 +1650,7 @@
         dropZone.classList.remove('dragging');
       }));
       dropZone.addEventListener('drop', e => selectFile(e.dataTransfer.files[0]));
+      window.addEventListener('pagehide', () => stopCamera(true));
     })();
   </script>
 </body>

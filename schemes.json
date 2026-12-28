@@ -1,0 +1,84 @@
+{
+  "schemes": [
+    {
+      "id": "pm-kisan",
+      "name": "PM-KISAN",
+      "benefits": [
+        "Income support of Rs 6,000 per year in three equal installments to eligible landholding farmer families."
+      ],
+      "main_conditions": [
+        "The applicant must be a landholding farmer family.",
+        "Certain categories of government employees, income-tax payers and other excluded persons are not eligible.",
+        "Land and beneficiary records must be verified by the state or union territory."
+      ],
+      "documents_needed": [
+        "Aadhaar card",
+        "Land ownership or land record documents",
+        "Bank account details with IFSC",
+        "Mobile number"
+      ],
+      "official_link": "https://pmkisan.gov.in/",
+      "last_verified": "2026-12-28",
+      "eligibility": {
+        "categories": ["small_marginal", "other"],
+        "min_land_holding": 0.01
+      }
+    },
+    {
+      "id": "pm-fasal-bima-yojana",
+      "name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+      "benefits": [
+        "Crop insurance against notified risks, with premium support under the scheme."
+      ],
+      "main_conditions": [
+        "The crop and season must be notified by the state or union territory.",
+        "The farmer must have an insurable interest in the notified crop.",
+        "Enrollment and cut-off dates are set by the state and insurer."
+      ],
+      "documents_needed": [
+        "Aadhaar card",
+        "Land record or cultivator/tenant proof",
+        "Bank account details with IFSC",
+        "Sowing certificate or crop details",
+        "Loan account details if applicable"
+      ],
+      "official_link": "https://pmfby.gov.in/",
+      "last_verified": "2026-12-28",
+      "eligibility": {
+        "categories": ["small_marginal", "other", "tenant", "sharecropper"],
+        "min_land_holding": 0.01
+      }
+    },
+    {
+      "id": "kisan-credit-card",
+      "name": "Kisan Credit Card (KCC)",
+      "benefits": [
+        "Short-term credit for crop cultivation and related farm needs through a revolving credit facility."
+      ],
+      "main_conditions": [
+        "Applicants include farmers, tenant farmers, oral lessees and sharecroppers, subject to bank and scheme terms.",
+        "The bank assesses repayment capacity, land or cultivation evidence and other lending conditions.",
+        "Credit limit and interest benefit depend on the bank, loan amount and applicable government terms."
+      ],
+      "documents_needed": [
+        "Identity and address proof",
+        "Aadhaar card",
+        "Land record or cultivation/tenant proof",
+        "Bank account details",
+        "Passport-size photographs"
+      ],
+      "official_link": "https://www.myscheme.gov.in/schemes/kcc",
+      "last_verified": "2026-12-28",
+      "eligibility": {
+        "categories": [
+          "small_marginal",
+          "other",
+          "tenant",
+          "sharecropper",
+          "self_help_group"
+        ],
+        "min_land_holding": 0.01
+      }
+    }
+  ]
+}
