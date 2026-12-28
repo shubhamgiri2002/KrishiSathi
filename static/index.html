@@ -892,7 +892,20 @@
           </select></label>
           <label>Land holding (hectares)<input id="scheme-land" type="number" min="0.01" step="0.01" value="1"></label>
           <label>Farmer category<select id="scheme-category"><option value="small_marginal">Small/marginal farmer</option><option value="other">Other individual farmer</option><option value="tenant">Tenant farmer</option><option value="sharecropper">Sharecropper</option><option value="self_help_group">Self-help group</option></select></label>
-          <label>Crop<input id="scheme-crop" placeholder="Example: Rice" autocomplete="off"></label>
+          <label>Crop<select id="scheme-crop">
+            <option value="Rice">Rice</option>
+            <option value="Wheat">Wheat</option>
+            <option value="Maize">Maize</option>
+            <option value="Cotton">Cotton</option>
+            <option value="Groundnut">Groundnut</option>
+            <option value="Mustard">Mustard</option>
+            <option value="Chickpea">Chickpea</option>
+            <option value="Potato">Potato</option>
+            <option value="Green gram">Green gram</option>
+            <option value="Watermelon">Watermelon</option>
+            <option value="manual">Other - write crop name</option>
+          </select></label>
+          <label id="scheme-manual-label" hidden>Crop name<input id="scheme-manual-crop" placeholder="Example: Tomato" autocomplete="off"></label>
         </div>
         <button class="primary" id="scheme-button" type="button">Check possible schemes</button>
         <div class="status" id="scheme-status" aria-live="polite"></div>
@@ -1488,7 +1501,9 @@
 
       async function checkSchemes() {
         const state = $('scheme-state').value.trim();
-        const crop = $('scheme-crop').value.trim();
+        const selectedCrop = $('scheme-crop').value;
+        const manualCrop = $('scheme-manual-crop').value.trim();
+        const crop = selectedCrop === 'manual' ? manualCrop : selectedCrop;
         const land = Number($('scheme-land').value);
         if (!state || !crop || !Number.isFinite(land) || land <= 0) {
           setError('scheme-status', 'Enter a state, a crop and a land holding greater than zero.');
@@ -1630,6 +1645,14 @@
       $('guide-button').addEventListener('click', guide);
       $('crop').addEventListener('keydown', e => { if (e.key === 'Enter') guide(); });
       $('scheme-button').addEventListener('click', checkSchemes);
+      $('scheme-crop').addEventListener('change', () => {
+        const manual = $('scheme-crop').value === 'manual';
+        $('scheme-manual-label').hidden = !manual;
+        if (manual) $('scheme-manual-crop').focus();
+      });
+      $('scheme-manual-crop').addEventListener('keydown', e => {
+        if (e.key === 'Enter') checkSchemes();
+      });
       $('fertilizer-button').addEventListener('click', calculateFertilizer);
       $('fertilizer-crop').addEventListener('change', () => {
         const manual = $('fertilizer-crop').value === 'manual';
