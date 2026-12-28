@@ -1,4 +1,5 @@
 import json, os, re, pathlib, httpx
+from datetime import date
 from dotenv import load_dotenv
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.staticfiles import StaticFiles
@@ -16,6 +17,9 @@ with SCHEMES_PATH.open(encoding="utf-8") as schemes_file:
 FERTILIZER_PATH = pathlib.Path(__file__).resolve().parent / "fertilizers.json"
 with FERTILIZER_PATH.open(encoding="utf-8") as fertilizer_file:
     FERTILIZER_DATA = json.load(fertilizer_file)
+IRRIGATION_PATH = pathlib.Path(__file__).resolve().parent / "irrigation.json"
+with IRRIGATION_PATH.open(encoding="utf-8") as irrigation_file:
+    IRRIGATION_DATA = json.load(irrigation_file)
 RULES = (
     "You are Krishi Sathi, a farming assistant for Indian farmers. Reply only in {lang}, in simple words. "
     "Only answer questions about farming or this website's features. Allowed topics include crops, soil, seeds, "
@@ -70,6 +74,15 @@ class FertilizerQuery(BaseModel):
     soil_test_n: float = Field(ge=0, le=1000)
     soil_test_p: float = Field(ge=0, le=1000)
     soil_test_k: float = Field(ge=0, le=1000)
+
+class IrrigationQuery(BaseModel):
+    crop: str = Field(min_length=2, max_length=100)
+    sowing_date: date
+    soil_type: Literal["sandy", "loam", "clay"]
+    irrigation_method: Literal["drip", "sprinkler", "flood"]
+    location: str = Field(default="", max_length=150)
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lon: float | None = Field(default=None, ge=-180, le=180)
 
 @app.post("/api/chat")
 def chat(c: Chat):
@@ -304,5 +317,174 @@ async def weather(place: str = "", lat: float | None = None, lon: float | None =
         days.append({"date": date, "max": hi, "min": d["temperature_2m_min"][i],
                      "rain": chance, "weather_code": d["weather_code"][i], "tip": tip})
     return {"location_name": location_name, "current": w["current"], "days": days}
+
+def crop_stage(crop, sowing_date, current_date):
+    age_days = (current_date - sowing_date).days
+    elapsed = 0
+    for stage in crop["stages"]:
+        elapsed += stage["duration_days"]
+        if age_days < elapsed:
+            return {
+                "name": stage["name"],
+                "age_days": age_days,
+                "kc": stage["kc"],
+                "duration_days": stage["duration_days"],
+            }
+    return {
+        "name": "Harvest / completed",
+        "age_days": age_days,
+        "kc": 0,
+        "duration_days": 0,
+    }
+
+@app.post("/api/irrigation")
+async def irrigation(query: IrrigationQuery):
+    crop_key = next(
+        (name for name in IRRIGATION_DATA["crops"]
+         if name.casefold() == query.crop.strip().casefold()),
+        None
+    )
+    if crop_key is None:
+        raise HTTPException(400, "No stored FAO crop schedule exists for this crop.")
+
+    if query.lat is None and query.lon is None and len(query.location.strip()) < 2:
+        raise HTTPException(400, "Provide a location name or current coordinates.")
+    if (query.lat is None) != (query.lon is None):
+        raise HTTPException(400, "Both latitude and longitude are required.")
+
+    try:
+        async with httpx.AsyncClient(timeout=15) as h:
+            if query.lat is not None and query.lon is not None:
+                lat, lon = query.lat, query.lon
+                reverse = await h.get(
+                    "https://api.bigdatacloud.net/data/reverse-geocode-client",
+                    params={
+                        "latitude": lat,
+                        "longitude": lon,
+                        "localityLanguage": "en",
+                    },
+                )
+                reverse.raise_for_status()
+                place = reverse.json()
+                location_name = ", ".join(filter(None, (
+                    place.get("city") or place.get("locality"),
+                    place.get("principalSubdivision"),
+                    place.get("countryName"),
+                ))) or f"Your location ({lat:.2f}, {lon:.2f})"
+            else:
+                geocode = await h.get(
+                    "https://geocoding-api.open-meteo.com/v1/search",
+                    params={"name": query.location.strip(), "count": 1, "countryCode": "IN"}
+                )
+                geocode.raise_for_status()
+                results = geocode.json().get("results")
+                if not results:
+                    raise HTTPException(404, "Location not found. Try a district or town name.")
+                place = results[0]
+                lat, lon = place["latitude"], place["longitude"]
+                location_name = ", ".join(filter(None, (
+                    place.get("name"), place.get("admin1"), place.get("country")
+                )))
+            forecast = await h.get(
+                "https://api.open-meteo.com/v1/forecast",
+                params={
+                    "latitude": lat,
+                    "longitude": lon,
+                    "forecast_days": 7,
+                    "timezone": "auto",
+                    "current": "temperature_2m",
+                    "daily": "precipitation_sum,precipitation_probability_max,"
+                             "et0_fao_evapotranspiration",
+                }
+            )
+            forecast.raise_for_status()
+    except httpx.HTTPError:
+        raise HTTPException(502, "Weather service is unavailable. Try again.")
+
+    weather_data = forecast.json()
+    current_time = weather_data.get("current", {}).get("time")
+    if not current_time:
+        raise HTTPException(502, "Weather service did not provide the current date.")
+    current_date = date.fromisoformat(current_time[:10])
+    if query.sowing_date > current_date:
+        raise HTTPException(400, "Sowing date cannot be in the future.")
+
+    crop = IRRIGATION_DATA["crops"][crop_key]
+    stage = crop_stage(crop, query.sowing_date, current_date)
+    soil = IRRIGATION_DATA["soil_types"][query.soil_type]
+    method = IRRIGATION_DATA["irrigation_methods"][query.irrigation_method]
+    daily = weather_data["daily"]
+    balance_mm = 0.0
+    days = []
+    for index, forecast_date in enumerate(daily["time"]):
+        rain_mm = daily["precipitation_sum"][index] or 0.0
+        probability = daily["precipitation_probability_max"][index] or 0.0
+        et0_mm = daily["et0_fao_evapotranspiration"][index] or 0.0
+        crop_need_mm = et0_mm * stage["kc"]
+        balance_mm += crop_need_mm - rain_mm
+
+        if stage["kc"] == 0:
+            action = "wait"
+            gross_mm = 0.0
+            reason = ("Wait: the stored crop schedule has completed, so no crop coefficient "
+                      "is applied for irrigation.")
+        elif balance_mm >= soil["trigger_mm"]:
+            action = "water"
+            gross_mm = balance_mm / method["efficiency"]
+            reason = (
+                f"Water: crop need {crop_need_mm:.1f} mm is not covered by "
+                f"{rain_mm:.1f} mm expected rain, and the cumulative soil deficit "
+                f"{balance_mm:.1f} mm reaches the {soil['trigger_mm']:.1f} mm trigger "
+                f"for {query.soil_type} soil. Apply about {gross_mm:.1f} mm using "
+                f"{method['name'].lower()}."
+            )
+            balance_mm = 0.0
+        elif rain_mm >= crop_need_mm:
+            action = "wait"
+            gross_mm = 0.0
+            reason = (
+                f"Wait: expected rain {rain_mm:.1f} mm covers crop need "
+                f"{crop_need_mm:.1f} mm."
+            )
+        else:
+            action = "wait"
+            gross_mm = 0.0
+            reason = (
+                f"Wait: crop need {crop_need_mm:.1f} mm minus rain {rain_mm:.1f} mm "
+                f"leaves a cumulative soil deficit of {balance_mm:.1f} mm, below the "
+                f"{soil['trigger_mm']:.1f} mm trigger for {query.soil_type} soil."
+            )
+
+        days.append({
+            "date": forecast_date,
+            "action": action,
+            "expected_rain_mm": round(rain_mm, 1),
+            "rain_probability_percent": round(probability),
+            "evapotranspiration_mm": round(et0_mm, 1),
+            "crop_water_need_mm": round(crop_need_mm, 1),
+            "gross_irrigation_mm": round(gross_mm, 1),
+            "reason": reason,
+        })
+
+    return {
+        "crop": crop_key,
+        "location_name": location_name,
+        "sowing_date": query.sowing_date.isoformat(),
+        "current_date": current_date.isoformat(),
+        "current_stage": stage,
+        "soil_type": query.soil_type,
+        "irrigation_method": method["name"],
+        "days": days,
+        "source": IRRIGATION_DATA["source"],
+        "soil_moisture_advice": (
+            "Check soil moisture before watering. If the soil is already moist, "
+            "wait and recheck; do not irrigate solely from this forecast."
+        ),
+        "disclaimer": (
+            "This is a planning aid based on the stored FAO crop schedule and "
+            "Open-Meteo forecast. Confirm timing and amount with your local "
+            "Krishi Vigyan Kendra."
+        ),
+    }
 
 app.mount("/", StaticFiles(directory="static", html=True))

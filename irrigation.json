@@ -1,0 +1,83 @@
+{
+  "source": {
+    "name": "FAO Irrigation and Drainage Paper 56",
+    "url": "https://www.fao.org/4/x0490e/x0490e00.htm",
+    "note": "Crop coefficients (Kc), crop development stage durations, reference evapotranspiration and irrigation application efficiency."
+  },
+  "soil_types": {
+    "sandy": { "name": "Sandy", "trigger_mm": 15 },
+    "loam": { "name": "Loam", "trigger_mm": 25 },
+    "clay": { "name": "Clay", "trigger_mm": 35 }
+  },
+  "irrigation_methods": {
+    "drip": { "name": "Drip", "efficiency": 0.90 },
+    "sprinkler": { "name": "Sprinkler", "efficiency": 0.75 },
+    "flood": { "name": "Flood", "efficiency": 0.60 }
+  },
+  "crops": {
+    "Rice": {
+      "stages": [
+        { "name": "Initial", "duration_days": 30, "kc": 1.05 },
+        { "name": "Development", "duration_days": 30, "kc": 1.10 },
+        { "name": "Mid-season", "duration_days": 60, "kc": 1.20 },
+        { "name": "Late-season", "duration_days": 30, "kc": 0.90 }
+      ]
+    },
+    "Wheat": {
+      "stages": [
+        { "name": "Initial", "duration_days": 20, "kc": 0.30 },
+        { "name": "Development", "duration_days": 25, "kc": 0.70 },
+        { "name": "Mid-season", "duration_days": 60, "kc": 1.15 },
+        { "name": "Late-season", "duration_days": 30, "kc": 0.40 }
+      ]
+    },
+    "Maize": {
+      "stages": [
+        { "name": "Initial", "duration_days": 20, "kc": 0.30 },
+        { "name": "Development", "duration_days": 35, "kc": 0.70 },
+        { "name": "Mid-season", "duration_days": 40, "kc": 1.20 },
+        { "name": "Late-season", "duration_days": 30, "kc": 0.60 }
+      ]
+    },
+    "Cotton": {
+      "stages": [
+        { "name": "Initial", "duration_days": 30, "kc": 0.35 },
+        { "name": "Development", "duration_days": 50, "kc": 0.70 },
+        { "name": "Mid-season", "duration_days": 55, "kc": 1.15 },
+        { "name": "Late-season", "duration_days": 45, "kc": 0.70 }
+      ]
+    },
+    "Tomato": {
+      "stages": [
+        { "name": "Initial", "duration_days": 30, "kc": 0.60 },
+        { "name": "Development", "duration_days": 40, "kc": 0.80 },
+        { "name": "Mid-season", "duration_days": 40, "kc": 1.15 },
+        { "name": "Late-season", "duration_days": 25, "kc": 0.80 }
+      ]
+    },
+    "Potato": {
+      "stages": [
+        { "name": "Initial", "duration_days": 25, "kc": 0.50 },
+        { "name": "Development", "duration_days": 30, "kc": 0.80 },
+        { "name": "Mid-season", "duration_days": 30, "kc": 1.15 },
+        { "name": "Late-season", "duration_days": 30, "kc": 0.75 }
+      ]
+    },
+    "Groundnut": {
+      "stages": [
+        { "name": "Initial", "duration_days": 25, "kc": 0.40 },
+        { "name": "Development", "duration_days": 35, "kc": 0.70 },
+        { "name": "Mid-season", "duration_days": 45, "kc": 1.15 },
+        { "name": "Late-season", "duration_days": 25, "kc": 0.60 }
+      ]
+    },
+    "Chickpea": {
+      "stages": [
+        { "name": "Initial", "duration_days": 20, "kc": 0.40 },
+        { "name": "Development", "duration_days": 30, "kc": 0.70 },
+        { "name": "Mid-season", "duration_days": 40, "kc": 1.00 },
+        { "name": "Late-season", "duration_days": 20, "kc": 0.35 }
+      ]
+    }
+  }
+}

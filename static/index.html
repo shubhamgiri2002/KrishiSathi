@@ -171,7 +171,7 @@
       margin: auto;
       padding: 12px 0;
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(8, 1fr);
       gap: 10px;
     }
     .tab {
@@ -502,6 +502,17 @@
       background: var(--white);
       color: var(--ink);
     }
+    .location-control {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .location-control input { min-width: 0; }
+    .location-control button {
+      min-height: 48px;
+      white-space: nowrap;
+      padding: 10px 14px;
+    }
     .form-grid label[hidden] { display: none; }
     .crop-grid {
       display: grid;
@@ -584,6 +595,82 @@
     }
     .fertilizer-stage h4 { margin: 0 0 5px; color: var(--green-800); }
     .fertilizer-source { margin-top: 18px; color: var(--muted); }
+    .irrigation-stage {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .irrigation-result-layout {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) 1fr;
+      gap: 24px;
+      align-items: start;
+      margin-top: 24px;
+    }
+    .irrigation-visual {
+      overflow: hidden;
+      border: 1px solid #dce9df;
+      border-radius: 18px;
+      background: #f3f8f4;
+      text-align: center;
+      box-shadow: 0 7px 22px rgba(23,79,58,.07);
+    }
+    .irrigation-visual img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+    .irrigation-visual h3 {
+      margin: 14px 12px 16px;
+      color: var(--green-800);
+    }
+    .irrigation-details .irrigation-stage { margin-top: 0; }
+    .irrigation-stage-card {
+      padding: 18px;
+      border: 1px solid #dce9df;
+      border-radius: 16px;
+      background: #f3f8f4;
+    }
+    .irrigation-stage-card strong {
+      display: block;
+      color: var(--green-800);
+      font-size: 24px;
+    }
+    .irrigation-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .irrigation-day {
+      padding: 18px;
+      border: 1px solid #dce9df;
+      border-radius: 16px;
+      background: var(--white);
+    }
+    .irrigation-day.water {
+      border-color: #86c7e3;
+      background: #eaf7fb;
+    }
+    .irrigation-day.wait {
+      border-color: #d9c78f;
+      background: #fffaf0;
+    }
+    .irrigation-day h4 { margin: 0 0 8px; color: var(--green-800); }
+    .irrigation-action {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .water .irrigation-action { color: #174f3a; background: #bce7f3; }
+    .wait .irrigation-action { color: #7a5200; background: #f8d978; }
+    .irrigation-day p { margin: 6px 0; }
+    .irrigation-source { color: var(--muted); }
     .crop-card {
       display: grid;
       grid-template-columns: auto 1fr;
@@ -681,7 +768,9 @@
       .weather-stats { grid-template-columns: 1fr 1fr; }
       .forecast-grid, .crop-grid, .scheme-grid, .form-grid,
       .fertilizer-summary, .fertilizer-schedule,
-      .fertilizer-result-layout { grid-template-columns: 1fr; }
+      .fertilizer-result-layout, .irrigation-stage,
+      .irrigation-grid, .irrigation-result-layout { grid-template-columns: 1fr; }
+      .location-control { flex-direction: column; }
       .forecast-card { display: grid; grid-template-columns: auto 1fr; gap: 0 15px; }
       .forecast-card .forecast-icon { grid-row: span 4; margin: 0; }
       .forecast-card .tip { grid-column: 1 / -1; }
@@ -731,6 +820,7 @@
       <button class="tab" type="button" data-panel="guide" aria-selected="false"><span class="tab-icon">📖</span> Crop guide</button>
       <button class="tab" type="button" data-panel="schemes" aria-selected="false"><span class="tab-icon">🏛️</span> Government schemes</button>
       <button class="tab" type="button" data-panel="fertilizer" aria-selected="false"><span class="tab-icon">🧪</span> Fertilizer calculator</button>
+      <button class="tab" type="button" data-panel="irrigation" aria-selected="false"><span class="tab-icon">💧</span> Irrigation planner</button>
     </nav>
   </div>
 
@@ -942,6 +1032,35 @@
         <button class="primary" id="fertilizer-button" type="button">Calculate fertilizer</button>
         <div class="status" id="fertilizer-status" aria-live="polite"></div>
         <div id="fertilizer-output"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="irrigation" aria-labelledby="irrigation-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">7-day water plan</p><h2 id="irrigation-title">Irrigation planner</h2><p>Use the FAO crop schedule and Open-Meteo rain and evapotranspiration forecast.</p></div>
+      </div>
+      <div class="card card-pad">
+        <div class="form-grid">
+          <label>Crop<select id="irrigation-crop">
+            <option value="Rice">Rice</option>
+            <option value="Wheat">Wheat</option>
+            <option value="Maize">Maize</option>
+            <option value="Cotton">Cotton</option>
+            <option value="Tomato">Tomato</option>
+            <option value="Potato">Potato</option>
+            <option value="Groundnut">Groundnut</option>
+            <option value="Chickpea">Chickpea</option>
+            <option value="manual">Other - write crop name</option>
+          </select></label>
+          <label id="irrigation-manual-label" hidden>Crop name<input id="irrigation-manual-crop" placeholder="Example: Tomato" autocomplete="off"></label>
+          <label>Sowing date<input id="irrigation-sowing" type="date"></label>
+          <label>Soil type<select id="irrigation-soil"><option value="sandy">Sandy</option><option value="loam" selected>Loam</option><option value="clay">Clay</option></select></label>
+          <label>Irrigation method<select id="irrigation-method"><option value="drip">Drip</option><option value="sprinkler">Sprinkler</option><option value="flood">Flood</option></select></label>
+          <label>Location<div class="location-control"><input id="irrigation-location" placeholder="District or town" autocomplete="off"><button class="secondary" id="irrigation-location-button" type="button">📍 Use my location</button></div></label>
+        </div>
+        <button class="primary" id="irrigation-button" type="button">Plan irrigation</button>
+        <div class="status" id="irrigation-status" aria-live="polite"></div>
+        <div id="irrigation-output"></div>
       </div>
     </section>
   </main>
@@ -1614,6 +1733,111 @@
         if (data) renderFertilizer(data);
       }
 
+      function renderIrrigation(data) {
+        const output = $('irrigation-output');
+        output.replaceChildren();
+
+        const layout = document.createElement('div');
+        layout.className = 'irrigation-result-layout';
+        const visual = document.createElement('article');
+        visual.className = 'irrigation-visual';
+        const image = document.createElement('img');
+        image.src = cropIllustration(data.crop);
+        image.alt = `${data.crop} crop illustration`;
+        const cropName = document.createElement('h3');
+        cropName.textContent = data.crop;
+        visual.append(image, cropName);
+
+        const details = document.createElement('div');
+        details.className = 'irrigation-details';
+        const stage = document.createElement('div');
+        stage.className = 'irrigation-stage';
+        [
+          ['Crop', data.crop],
+          ['Current stage', data.current_stage.name],
+          ['Crop coefficient', data.current_stage.kc]
+        ].forEach(([label, value]) => {
+          const card = document.createElement('div');
+          card.className = 'irrigation-stage-card';
+          card.append(document.createTextNode(label), document.createElement('strong'));
+          card.querySelector('strong').textContent = value;
+          stage.append(card);
+        });
+        details.append(stage);
+        layout.append(visual, details);
+        output.append(layout);
+
+        const grid = document.createElement('div');
+        grid.className = 'irrigation-grid';
+        data.days.forEach(day => {
+          const card = document.createElement('article');
+          card.className = `irrigation-day ${day.action}`;
+          const heading = document.createElement('h4');
+          heading.textContent = day.date;
+          const action = document.createElement('span');
+          action.className = 'irrigation-action';
+          action.textContent = day.action;
+          const values = document.createElement('p');
+          values.textContent = `Rain: ${day.expected_rain_mm} mm (${day.rain_probability_percent}% chance) | ET₀: ${day.evapotranspiration_mm} mm | Crop need: ${day.crop_water_need_mm} mm`;
+          const reason = document.createElement('p');
+          reason.textContent = day.reason;
+          card.append(heading, action, values, reason);
+          if (day.action === 'water') {
+            const amount = document.createElement('p');
+            amount.textContent = `Suggested gross irrigation: ${day.gross_irrigation_mm} mm using ${data.irrigation_method}.`;
+            card.append(amount);
+          }
+          grid.append(card);
+        });
+        output.append(grid);
+
+        const source = document.createElement('p');
+        source.className = 'irrigation-source';
+        const sourceLink = document.createElement('a');
+        sourceLink.href = data.source.url;
+        sourceLink.target = '_blank';
+        sourceLink.rel = 'noopener noreferrer';
+        sourceLink.textContent = data.source.name;
+        source.append(document.createTextNode('Source: '), sourceLink, document.createTextNode(` — ${data.source.note}`));
+        const moisture = document.createElement('p');
+        moisture.className = 'irrigation-source';
+        moisture.textContent = data.soil_moisture_advice;
+        const disclaimer = document.createElement('p');
+        disclaimer.className = 'irrigation-source';
+        disclaimer.textContent = data.disclaimer;
+        output.append(source, moisture, disclaimer);
+      }
+
+      async function planIrrigation(lat = null, lon = null) {
+        const location = $('irrigation-location').value.trim();
+        const sowingDate = $('irrigation-sowing').value;
+        const selectedCrop = $('irrigation-crop').value;
+        const manualCrop = $('irrigation-manual-crop').value.trim();
+        if (selectedCrop === 'manual' && !manualCrop) {
+          setError('irrigation-status', 'Write the crop name first.');
+          $('irrigation-manual-crop').focus();
+          return;
+        }
+        if ((!location && lat === null) || !sowingDate) {
+          setError('irrigation-status', 'Enter a location and sowing date.');
+          return;
+        }
+        const data = await api('/api/irrigation', 'irrigation-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            crop: selectedCrop === 'manual' ? manualCrop : selectedCrop,
+            sowing_date: sowingDate,
+            soil_type: $('irrigation-soil').value,
+            irrigation_method: $('irrigation-method').value,
+            location,
+            lat,
+            lon
+          })
+        });
+        if (data) renderIrrigation(data);
+      }
+
       $('ask-button').addEventListener('click', send);
       $('q').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
       $('listen-button').addEventListener('click', listen);
@@ -1654,6 +1878,39 @@
         if (e.key === 'Enter') checkSchemes();
       });
       $('fertilizer-button').addEventListener('click', calculateFertilizer);
+      $('irrigation-button').addEventListener('click', () => planIrrigation());
+      $('irrigation-location-button').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          setError('irrigation-status', 'Location is not supported here. Type a district or town.');
+          return;
+        }
+        setLoading('irrigation-status', true, 'Getting your location...');
+        navigator.geolocation.getCurrentPosition(
+          position => {
+            const { latitude, longitude } = position.coords;
+            $('irrigation-location').value = `Using current location (${latitude.toFixed(2)}, ${longitude.toFixed(2)})`;
+            planIrrigation(latitude, longitude);
+          },
+          error => {
+            const message = error.code === error.PERMISSION_DENIED
+              ? 'Location permission denied. Allow location access or type a district or town.'
+              : 'Could not get your location. Type a district or town instead.';
+            setError('irrigation-status', message);
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+        );
+      });
+      $('irrigation-crop').addEventListener('change', () => {
+        const manual = $('irrigation-crop').value === 'manual';
+        $('irrigation-manual-label').hidden = !manual;
+        if (manual) $('irrigation-manual-crop').focus();
+      });
+      $('irrigation-manual-crop').addEventListener('keydown', e => {
+        if (e.key === 'Enter') planIrrigation();
+      });
+      $('irrigation-location').addEventListener('keydown', e => {
+        if (e.key === 'Enter') planIrrigation();
+      });
       $('fertilizer-crop').addEventListener('change', () => {
         const manual = $('fertilizer-crop').value === 'manual';
         $('fertilizer-manual-label').hidden = !manual;
@@ -1662,6 +1919,8 @@
       $('fertilizer-manual-crop').addEventListener('keydown', e => {
         if (e.key === 'Enter') calculateFertilizer();
       });
+
+      $('irrigation-sowing').value = new Date().toISOString().slice(0, 10);
 
       const dropZone = $('drop-zone');
       ['dragenter', 'dragover'].forEach(name => dropZone.addEventListener(name, e => {

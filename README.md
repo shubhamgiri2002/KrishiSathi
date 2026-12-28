@@ -176,6 +176,14 @@ and K₂O values. It reads recommendation doses and split schedules from
 accounts for nitrogen supplied by DAP. It displays source metadata and advises
 confirming the prescription with the local Krishi Vigyan Kendra.
 
+### 9. Plan irrigation
+
+The Irrigation planner uses crop, sowing date, soil type, irrigation method and
+location. It reads crop coefficients and stage durations from `irrigation.json`,
+uses Open-Meteo for rain and FAO reference evapotranspiration, and returns a
+seven-day water-or-wait plan with a reason for every day. It advises checking soil
+moisture before watering and confirms the plan with the local Krishi Vigyan Kendra.
+
 ---
 
 ## Supported languages
@@ -461,6 +469,7 @@ Krishi Sathi/
 | `static/index.html` | Contains the interface, styles, language selector, voice logic, and API calls |
 | `requirements.txt` | Lists Python packages required by the application |
 | `knowledge/` | Stores trusted local farming text used by chat retrieval |
+| `irrigation.json` | Stores FAO crop stages, Kc values, soil triggers, method efficiencies, and source metadata |
 | `.env` | Stores the Gemini API key and optional model name |
 
 ---
@@ -476,6 +485,7 @@ The API is defined in `main.py`.
 | `GET` | `/api/guide` | Crop and language | Cultivation guide |
 | `GET` | `/api/recommend` | Season, soil, water, pH | Ranked crop recommendations |
 | `GET` | `/api/weather` | Place name or coordinates | Current weather and 8-day forecast |
+| `POST` | `/api/irrigation` | Crop, sowing date, soil, method, location | Seven-day irrigation plan |
 
 ### Chat
 
@@ -564,6 +574,40 @@ The crop table uses:
 - `soil`: a soil keyword such as `loam`, `black`, `red`, or `sandy`
 - `water`: an availability level from 1 to 3
 - `ph`: a soil pH value
+
+### Irrigation plan
+
+```http
+POST /api/irrigation
+Content-Type: application/json
+
+{
+  "crop": "Rice",
+  "sowing_date": "2026-12-01",
+  "soil_type": "loam",
+  "irrigation_method": "drip",
+  "location": "Pune"
+}
+```
+
+For browser geolocation, send both coordinates instead of a location name:
+
+```json
+{
+  "crop": "Rice",
+  "sowing_date": "2026-12-01",
+  "soil_type": "loam",
+  "irrigation_method": "drip",
+  "location": "",
+  "lat": 18.5204,
+  "lon": 73.8567
+}
+```
+
+The response uses only crop stage and Kc values stored in `irrigation.json`.
+It reports the current crop stage, each forecast day's rain, reference
+evapotranspiration, crop water need, action (`water` or `wait`) and reason.
+The source link is included in the response.
 
 ### Weather
 
@@ -697,6 +741,23 @@ curl.exe -sS "http://127.0.0.1:8000/api/recommend?season=kharif&soil=loam&water=
 ```powershell
 curl.exe -sS "http://127.0.0.1:8000/api/weather?place=Pune"
 ```
+
+### Check irrigation planner
+
+```powershell
+curl.exe -sS -H "Content-Type: application/json" `
+  -d '{\"crop\":\"Rice\",\"sowing_date\":\"2026-12-01\",\"soil_type\":\"loam\",\"irrigation_method\":\"drip\",\"location\":\"Pune\"}' `
+  http://127.0.0.1:8000/api/irrigation
+```
+
+Expected output:
+
+- `current_stage` based on the sowing date
+- Seven forecast days
+- `action` set to `water` or `wait`
+- A reason for every day
+- `soil_moisture_advice`
+- The FAO source link
 
 ### Check chat
 
