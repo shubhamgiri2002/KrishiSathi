@@ -31,13 +31,89 @@ The app is deployed on Vercel and can also run locally with Uvicorn.
 
 ## Application screenshots
 
-| Nearby Help | Irrigation Planner |
-|---|---|
-| ![Nearby Help](static/images/nearby-help.png) | ![Irrigation Planner](static/images/irrigation-planner.png) |
+### 1. Home and language selection
 
-| Fertilizer Calculator | Government Schemes |
-|---|---|
-| ![Fertilizer Calculator](static/images/fertilizer-calculator.png) | ![Government Schemes](static/images/government-schemes.png) |
+![KrishiSathi home page](static/images/screenshot-01-home.png)
+
+The landing page introduces KrishiSathi, its language selector and all major
+farming tools.
+
+### 2. Ask KrishiSathi
+
+![Ask KrishiSathi interface](static/images/screenshot-02-ask.png)
+
+Farmers can ask simple farming questions and receive language-specific answers
+using chat history and voice controls.
+
+### 3. Eight-day weather forecast
+
+![Weather forecast](static/images/screenshot-03-weather.png)
+
+The weather tool shows the current temperature, humidity, wind and an eight-day
+forecast for a selected district or town.
+
+### 4. Disease Detector
+
+![Disease Detector](static/images/screenshot-04-disease-detector.png)
+
+Users can upload a photo or video, record a short clip, capture leaf frames,
+review the selected frames and receive a disease assessment.
+
+### 5. Crop choice
+
+![Crop choice recommendations](static/images/screenshot-05-crop-choice.png)
+
+Crop choice compares season, soil, water availability and pH to recommend
+crop options that match the farmer's field.
+
+### 6. Crop cultivation guide
+
+![Crop cultivation guide](static/images/screenshot-06-crop-guide.png)
+
+The crop guide provides practical soil, seed, sowing, spacing, NPK, pest and
+harvesting guidance.
+
+### 7. Government schemes
+
+![Government schemes](static/images/screenshot-07-government-schemes.png)
+
+The schemes tool checks entered land, crop and farmer details against stored
+government scheme information.
+
+### 8. Fertilizer calculator
+
+![Fertilizer calculator](static/images/screenshot-08-fertilizer.png)
+
+The calculator estimates urea, DAP and MOP quantities from crop area and soil
+test values.
+
+### 9. Irrigation planner
+
+![Irrigation planner](static/images/screenshot-09-irrigation.png)
+
+The irrigation planner combines crop stage, location weather and soil moisture
+to produce a seven-day water plan.
+
+### 10. Mandi Prices
+
+![Mandi Prices](static/images/screenshot-10-mandi-prices.png)
+
+The Mandi Prices tab loads dependent state, district and commodity options and
+shows official minimum, maximum and modal market prices.
+
+### 11. Nearby Help
+
+![Nearby Help](static/images/screenshot-11-nearby-help.png)
+
+Nearby Help finds the user's location and presents available local farm support
+options and map fallback links.
+
+### 12. Google Maps fallback
+
+![Google Maps nearby search](static/images/screenshot-12-google-maps.png)
+
+When a nearby place is not available in the verified local data, the app opens
+a Google Maps search for soil labs and other farm support.
 
 ## Features
 
