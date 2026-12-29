@@ -44,9 +44,10 @@ The app is deployed on Vercel and can also run locally with Uvicorn.
 | Feature | What it does |
 |---|---|
 | Ask KrishiSathi | Farming-only chatbot with language selection, chat history, voice input, and text-to-speech |
-| Leaf check | Upload a photo or use the live camera to capture three JPEG frames for disease analysis |
+| Disease Detector | Upload photos/videos or use the camera to detect crop diseases from 3 to 5 clear frames |
 | Crop choice | Recommends crops from season, soil, water, and pH |
 | Crop guide | Generates a cultivation guide for a selected crop |
+| Mandi Prices | Shows official daily mandi prices from data.gov.in |
 | Government schemes | Returns possible schemes from verified JSON data |
 | Fertilizer calculator | Calculates urea, DAP, and MOP and accounts for DAP nitrogen |
 | Irrigation planner | Uses crop stage, rain, and evapotranspiration for a seven-day plan |
@@ -85,6 +86,7 @@ flowchart TD
         eWeather["Open-Meteo"]
         eReverse["BigDataCloud"]
         eMaps["Google Maps"]
+        eMandi["data.gov.in"]
     end
 
     uBrowser -->|"opens"| uStatic
@@ -99,6 +101,7 @@ flowchart TD
     aRoutes -->|"AI prompts"| eGemini
     aRoutes -->|"forecast requests"| eWeather
     aRoutes -->|"reverse geocoding"| eReverse
+    aRoutes -->|"daily market prices"| eMandi
     uBrowser -->|"directions"| eMaps
 ```
 
@@ -108,8 +111,9 @@ flowchart TD
 - `static/index.html` contains the complete frontend and API calls.
 - JSON files provide deterministic schemes, fertilizer doses, irrigation stages,
   and nearby place records.
-- Gemini is used only for generated chat, crop guide, and leaf analysis.
+- Gemini is used only for generated chat, crop guide, and crop disease analysis.
 - Open-Meteo supplies weather, rain, and evapotranspiration data.
+- data.gov.in supplies official daily mandi prices through backend proxy routes.
 - The frontend uses browser geolocation, camera, speech recognition, and
   speech synthesis where supported.
 
@@ -138,6 +142,7 @@ flowchart LR
         cWeather["Open-Meteo"]
         cReverse["BigDataCloud"]
         cMaps["Google Maps"]
+        cMandi["data.gov.in"]
     end
 
     cTabs -->|"collect input"| cBrowser
@@ -147,6 +152,7 @@ flowchart LR
     cRoutes -->|"AI prompts"| cGemini
     cRoutes -->|"forecast requests"| cWeather
     cRoutes -->|"reverse geocoding"| cReverse
+    cRoutes -->|"market prices"| cMandi
     cRoutes -->|"directions"| cMaps
     cHelpers -.->|"distance and stage logic"| cRoutes
 ```
@@ -154,13 +160,14 @@ flowchart LR
 | Component | Responsibility |
 |---|---|
 | Browser UI | Displays tools and sends JSON or multipart requests |
-| API routes | Handles chat, disease, weather, schemes, fertilizer, irrigation, and nearby help |
+| API routes | Handles chat, disease, weather, mandi prices, schemes, fertilizer, irrigation, and nearby help |
 | Pydantic models | Validates request fields and allowed values |
 | JSON stores | Supplies verified or source-backed application data |
 | Gemini API | Generates language-specific answers |
 | Open-Meteo | Supplies weather and evapotranspiration forecasts |
 | BigDataCloud | Converts coordinates to a readable location |
 | Google Maps | Opens directions and fallback searches |
+| data.gov.in | Supplies official daily mandi price records |
 
 ## Technology stack
 
@@ -173,6 +180,7 @@ flowchart LR
 | HTTP | `httpx` |
 | Environment | `python-dotenv` |
 | Data | JSON files |
+| Mandi data | data.gov.in resource API |
 | Deployment | Vercel |
 
 ## Project structure
@@ -188,6 +196,7 @@ flowchart LR
 |-- fertilizers.json        Fertilizer recommendations and source metadata
 |-- irrigation.json         FAO crop stages and irrigation settings
 |-- places.json             Verified Odisha places
+|-- .env                    Local API keys (never commit this file)
 |-- requirements.txt         Python dependencies
 `-- README.md               Project documentation
 ```
@@ -197,7 +206,11 @@ flowchart LR
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/api/chat` | Farming-only chatbot |
-| POST | `/api/disease` | One photo or three camera frames |
+| POST | `/api/disease` | One photo or 3 to 5 crop-leaf frames |
+| GET | `/api/mandi/states` | Available mandi states |
+| GET | `/api/mandi/districts` | Districts for a state |
+| GET | `/api/mandi/commodities` | Commodities for a state and district |
+| GET | `/api/mandi/prices` | Paginated official mandi prices |
 | GET | `/api/guide` | Crop cultivation guide |
 | GET | `/api/recommend` | Crop recommendation |
 | POST | `/api/schemes` | Possible government schemes |
@@ -224,16 +237,16 @@ Content-Type: application/json
 The chatbot only answers farming and KrishiSathi feature questions. It accepts
 greetings and history-aware follow-up questions.
 
-### Leaf disease check
+### Disease Detector
 
-Existing upload:
+Photo upload:
 
 ```text
 photo=<image file>
 lang=English
 ```
 
-Camera mode:
+Live camera mode:
 
 ```text
 photos=<frame 1>
@@ -242,7 +255,20 @@ photos=<frame 3>
 lang=English
 ```
 
-One photo can be up to 8 MB. Three camera frames must total under 4 MB.
+Video upload or recording:
+
+```text
+Common uploaded video formats up to 30 seconds
+Recorded video up to 10 seconds without audio
+3 to 5 extracted JPEG frames
+lang=English
+```
+
+One photo can be up to 8 MB. Extracted frames and live camera frames are
+compressed locally and sent together with a total request limit of 4 MB.
+The browser removes dark or blurry candidates and keeps a preview of the frames
+used. The camera is stopped after capture or recording and when leaving the
+section.
 
 ### Government schemes
 
@@ -307,6 +333,22 @@ Coordinates can be sent instead of a location name:
 
 For browser coordinates, send `lat` and `lon` and leave `location` empty.
 
+### Mandi Prices
+
+The frontend calls backend proxy endpoints rather than contacting data.gov.in
+directly. State, district and commodity options are loaded separately:
+
+```http
+GET /api/mandi/states
+GET /api/mandi/districts?state=Gujarat
+GET /api/mandi/commodities?state=Gujarat&district=Ahmedabad
+GET /api/mandi/prices?state=Gujarat&district=Ahmedabad&commodity=Ajwan
+```
+
+The price response contains the market name, minimum price, maximum price,
+modal price and price date. Values are returned only by data.gov.in and are
+displayed as rupees per quintal.
+
 ## Data and source policy
 
 The app does not let AI invent deterministic records:
@@ -317,6 +359,8 @@ The app does not let AI invent deterministic records:
 - `irrigation.json` contains crop stages, crop coefficients, soil triggers,
   irrigation efficiency, and source metadata.
 - `places.json` contains verified Odisha KVK and soil lab records.
+- data.gov.in supplies daily mandi prices. The backend uses the
+  `35985678-0d79-46b4-9ed6-6f13308a1d24` resource and paginates its records.
 
 Unknown fields remain empty. If no verified place is available, the frontend
 shows a Google Maps search fallback instead.
@@ -328,6 +372,7 @@ shows a Google Maps search fallback instead.
 - Python 3.10 or later
 - Internet access
 - A Google Gemini API key for AI features
+- A data.gov.in API key for Mandi Prices
 - A modern browser
 
 ### Windows
@@ -342,6 +387,7 @@ Create `.env`:
 ```dotenv
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-3.5-flash-lite
+DATA_GOV_API_KEY=your_data_gov_api_key_here
 ```
 
 Start:
@@ -372,8 +418,9 @@ For a Vercel deployment:
 1. Import the GitHub repository into Vercel.
 2. Set `GEMINI_API_KEY` in the Vercel environment variables.
 3. Set `GEMINI_MODEL` if a model other than the default is needed.
-4. Deploy from the repository root.
-5. Open the HTTPS deployment URL.
+4. Set `DATA_GOV_API_KEY` in the Vercel environment variables.
+5. Deploy from the repository root.
+6. Open the HTTPS deployment URL.
 
 Camera and geolocation features require HTTPS on Vercel or localhost.
 
@@ -429,20 +476,42 @@ curl.exe -F "photos=@frame1.jpg;type=image/jpeg" `
 
 This requires a valid Gemini API key.
 
+### Mandi prices
+
+Set `DATA_GOV_API_KEY` in `.env`, restart Uvicorn, then test:
+
+```powershell
+curl.exe "http://127.0.0.1:8000/api/mandi/states"
+curl.exe "http://127.0.0.1:8000/api/mandi/districts?state=Gujarat"
+curl.exe "http://127.0.0.1:8000/api/mandi/commodities?state=Gujarat&district=Ahmedabad"
+curl.exe "http://127.0.0.1:8000/api/mandi/prices?state=Gujarat&district=Ahmedabad&commodity=Ajwan"
+```
+
+Confirm:
+
+- State, district and commodity options load in sequence.
+- Every row shows market, minimum, maximum and modal price in rupees per quintal.
+- The price date is shown and repeated records are removed.
+- Missing keys, API failures and empty selections show clear messages without invented prices.
+
 ### Browser tests
 
-1. Open Leaf check and test Choose photo.
+1. Open Disease Detector and test photo upload, camera capture and video upload.
 2. Open the camera, allow permission, and confirm the rear camera opens on a phone.
-3. Click the live video or Scan leaf to capture three frames.
-4. Confirm the camera stops when Stop camera is clicked or the section is left.
+3. Capture three frames or record a video for up to 10 seconds.
+4. Confirm the camera stops after capture/recording, on Close camera/Cancel, and when leaving the section.
 5. Test Nearby Help with a typed place and browser location.
 6. Test denied location permission and an unknown place.
 7. Change language and confirm UI labels update.
 8. Test all tabs at mobile width.
+9. Open Mandi Prices and select a state, district and commodity.
+10. Confirm the official price table appears and test missing/invalid API key behavior.
 
 ## Security and safety
 
 - Keep `GEMINI_API_KEY` in `.env` or Vercel environment variables.
+- Keep `DATA_GOV_API_KEY` in `.env` or Vercel environment variables.
+- Never send `DATA_GOV_API_KEY` to the frontend or include it in frontend/error/log output.
 - Never commit secrets.
 - The disease endpoint validates image MIME types and upload limits.
 - Camera frames are compressed and sent only after the user scans.
@@ -477,6 +546,12 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8001
 ### Weather or location service is unavailable
 
 Check internet access and confirm Open-Meteo or BigDataCloud is reachable.
+
+### Mandi Prices unavailable
+
+Confirm `DATA_GOV_API_KEY` is set and the app has been restarted after changing
+`.env`. Check the data.gov.in resource and internet connection. If no records
+exist for a selection, use a different state, district or commodity.
 
 ## Demo video
 

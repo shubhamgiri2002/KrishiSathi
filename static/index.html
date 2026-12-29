@@ -171,20 +171,25 @@
       margin: auto;
       padding: 12px 0;
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 8px;
     }
     .tab {
-      min-height: 72px;
+      min-height: 64px;
+      min-width: 0;
+      padding: 8px 5px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
+      gap: 6px;
       border: 1px solid #d7e5db;
       border-radius: 16px;
       background: var(--white);
       color: var(--green-800);
       font-weight: 700;
+      font-size: 13px;
+      line-height: 1.08;
+      text-align: center;
       box-shadow: 0 4px 14px rgba(23,79,58,.05);
       transition: transform .16s, background .16s, color .16s;
     }
@@ -194,7 +199,7 @@
       color: var(--white);
       border-color: var(--green-800);
     }
-    .tab-icon { font-size: 27px; }
+    .tab-icon { font-size: 24px; flex-shrink: 0; }
 
     main {
       width: min(1180px, calc(100% - 40px));
@@ -477,6 +482,51 @@
       color: var(--muted);
       font-weight: 600;
     }
+    .leaf-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .leaf-actions label,
+    .leaf-actions button { margin: 0; }
+    .video-panel { margin-top: 22px; }
+    .video-preview {
+      display: block;
+      width: 100%;
+      max-height: 470px;
+      object-fit: contain;
+      background: #0b3325;
+      border-radius: 14px;
+    }
+    .video-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 12px 0;
+      font-weight: 700;
+      color: var(--green-800);
+    }
+    .frame-gallery {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(90px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .frame-gallery img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border: 2px solid #d6e4d9;
+      border-radius: 10px;
+    }
+    .capture-preview-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
     .preview {
       display: none;
       max-width: 100%;
@@ -708,6 +758,35 @@
       gap: 8px;
       margin-top: 14px;
     }
+    .mandi-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .mandi-table-wrap {
+      margin-top: 22px;
+      overflow-x: auto;
+      border: 1px solid #dce9df;
+      border-radius: 14px;
+    }
+    .mandi-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--white);
+      min-width: 680px;
+    }
+    .mandi-table th,
+    .mandi-table td {
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid #e5eee8;
+      vertical-align: middle;
+    }
+    .mandi-table th {
+      color: var(--green-800);
+      background: #edf5ef;
+      font-size: 14px;
+    }
+    .mandi-table tr:last-child td { border-bottom: 0; }
+    .mandi-price { font-weight: 800; color: var(--green-950); }
     .nearby-actions a {
       display: inline-block;
       padding: 9px 13px;
@@ -802,6 +881,7 @@
       .forecast-grid { grid-template-columns: repeat(2, 1fr); }
       .form-grid { grid-template-columns: repeat(2, 1fr); }
       .weather-hero { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: repeat(10, minmax(84px, 1fr)); overflow-x: auto; }
     }
     @media (max-width: 650px) {
       body { font-size: 17px; }
@@ -810,7 +890,7 @@
       .language-inner { width: calc(100% - 28px); flex-direction: column; align-items: stretch; padding: 13px 0; }
       .language-inner select { width: calc(100% - 88px); }
       .tabs {
-        grid-template-columns: repeat(5, minmax(84px, 1fr));
+        grid-template-columns: repeat(10, minmax(84px, 1fr));
         overflow-x: auto;
         width: 100%;
         padding: 10px 14px;
@@ -824,9 +904,13 @@
       .input-row .field, .input-row button { flex: 1 1 100%; width: 100%; }
       .weather-main { align-items: flex-start; flex-direction: column; }
       .weather-stats { grid-template-columns: 1fr 1fr; }
+      .frame-gallery { grid-template-columns: repeat(2, minmax(100px, 1fr)); }
+      .leaf-actions { flex-direction: column; }
+      .leaf-actions label,
+      .leaf-actions button { width: 100%; }
       .forecast-grid, .crop-grid, .scheme-grid, .form-grid,
       .fertilizer-summary, .fertilizer-schedule,
-      .fertilizer-result-layout, .irrigation-stage,
+      .fertilizer-result-layout, .irrigation-stage, .mandi-grid,
       .irrigation-grid, .irrigation-result-layout, .nearby-grid { grid-template-columns: 1fr; }
       .location-control { flex-direction: column; }
       .forecast-card { display: grid; grid-template-columns: auto 1fr; gap: 0 15px; }
@@ -873,12 +957,13 @@
     <nav class="tabs" id="nav" aria-label="Krishi Sathi tools">
       <button class="tab" type="button" data-panel="ask" aria-selected="true"><span class="tab-icon">💬</span> Ask</button>
       <button class="tab" type="button" data-panel="weather" aria-selected="false"><span class="tab-icon">🌦️</span> Weather</button>
-      <button class="tab" type="button" data-panel="leaf" aria-selected="false"><span class="tab-icon">🍃</span> Leaf check</button>
+      <button class="tab" type="button" data-panel="leaf" aria-selected="false"><span class="tab-icon">🍃</span> Disease Detector</button>
       <button class="tab" type="button" data-panel="crops" aria-selected="false"><span class="tab-icon">🌾</span> Crop choice</button>
       <button class="tab" type="button" data-panel="guide" aria-selected="false"><span class="tab-icon">📖</span> Crop guide</button>
       <button class="tab" type="button" data-panel="schemes" aria-selected="false"><span class="tab-icon">🏛️</span> Government schemes</button>
       <button class="tab" type="button" data-panel="fertilizer" aria-selected="false"><span class="tab-icon">🧪</span> Fertilizer calculator</button>
       <button class="tab" type="button" data-panel="irrigation" aria-selected="false"><span class="tab-icon">💧</span> Irrigation planner</button>
+      <button class="tab" id="mandi-tab" type="button" data-panel="mandi" aria-selected="false"><span class="tab-icon">📊</span> Mandi Prices</button>
       <button class="tab" type="button" data-panel="nearby" aria-selected="false"><span class="tab-icon">📍</span> Nearby help</button>
     </nav>
   </div>
@@ -926,17 +1011,22 @@
 
     <section class="panel" id="leaf" aria-labelledby="leaf-title">
       <div class="section-heading">
-        <div><p class="eyebrow">Photo check</p><h2 id="leaf-title">Check a diseased leaf</h2><p>Upload a clear photo of one affected leaf.</p></div>
+        <div><p class="eyebrow">Disease Detector</p><h2 id="leaf-title">Detect crop diseases</h2><p>Use a clear photo, a live scan, or a short video.</p></div>
       </div>
       <div class="card card-pad">
         <div class="drop-zone" id="drop-zone">
           <div>
             <span style="font-size:58px">🍃</span>
-            <h3>Drag &amp; drop a leaf photo here</h3>
-            <p>JPG, PNG or other image, under 8 MB</p>
-            <label for="photo">Choose photo</label>
-            <button class="secondary" id="open-camera" type="button">Open camera</button>
+            <h3>Check a leaf photo or video</h3>
+            <p>Photo: under 8 MB<br>Video: common formats, up to 30 seconds</p>
+            <div class="leaf-actions">
+              <label for="photo">Upload photo</label>
+              <button class="secondary" id="open-camera" type="button">Open camera</button>
+              <label for="video-upload">Upload video</label>
+              <button class="secondary" id="record-video" type="button">Record video</button>
+            </div>
             <input type="file" id="photo" accept="image/*">
+            <input type="file" id="video-upload" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/mpeg">
           </div>
         </div>
         <div class="camera-panel" id="camera-panel" hidden>
@@ -951,12 +1041,32 @@
           <div class="input-row" style="margin-top:14px">
             <button class="primary" id="scan-camera" type="button">Scan leaf</button>
             <button class="secondary" id="switch-camera" type="button">Switch camera</button>
-            <button class="secondary" id="stop-camera" type="button">Stop camera</button>
+            <button class="secondary" id="cancel-camera" type="button">Cancel</button>
+            <button class="secondary" id="stop-camera" type="button">Close camera</button>
           </div>
         </div>
+        <div class="camera-panel video-panel" id="video-panel" hidden>
+          <div class="camera-section-heading">
+            <h3 id="video-panel-title">Record video</h3>
+            <span class="live-indicator" id="video-live" hidden>REC</span>
+          </div>
+          <video class="video-preview" id="video-preview" autoplay playsinline muted></video>
+          <canvas id="video-canvas" hidden></canvas>
+          <div class="video-status">
+            <span id="record-timer" hidden>00:00</span>
+            <button class="primary" id="stop-recording" type="button" hidden>Stop</button>
+            <button class="secondary" id="cancel-recording" type="button" hidden>Cancel</button>
+            <button class="secondary" id="close-recording" type="button" hidden>Close camera</button>
+          </div>
+          <p class="camera-hint" id="video-hint">Keep the leaf in frame and move slowly in good light.</p>
+        </div>
         <img class="preview" id="preview" alt="Selected leaf preview">
+        <div class="frame-gallery" id="frame-gallery" aria-label="Frames used for analysis"></div>
+        <div class="capture-preview-actions" id="retake-actions" hidden>
+          <button class="secondary" id="retake-capture" type="button">Retake</button>
+        </div>
         <div class="input-row" style="margin-top:18px">
-          <button class="primary" id="leaf-button" type="button">Check leaf</button>
+          <button class="primary" id="leaf-button" type="button">Detect disease</button>
         </div>
         <div class="status" id="leaf-status" aria-live="polite"></div>
         <div class="guide-content" id="leaf-output"></div>
@@ -1120,6 +1230,45 @@
         <button class="primary" id="irrigation-button" type="button">Plan irrigation</button>
         <div class="status" id="irrigation-status" aria-live="polite"></div>
         <div id="irrigation-output"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="mandi" aria-labelledby="mandi-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" id="mandi-eyebrow">Daily market prices</p>
+          <h2 id="mandi-title">Mandi Prices</h2>
+          <p id="mandi-subtitle">View official daily prices from data.gov.in.</p>
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div class="form-grid mandi-grid">
+          <label id="mandi-state-label"><span id="mandi-state-label-text">State / Union Territory</span>
+            <select id="mandi-state"><option value="">Select state</option></select>
+          </label>
+          <label id="mandi-district-label"><span id="mandi-district-label-text">District</span>
+            <select id="mandi-district" disabled><option value="">Select district</option></select>
+          </label>
+          <label id="mandi-commodity-label"><span id="mandi-commodity-label-text">Commodity</span>
+            <select id="mandi-commodity" disabled><option value="">Select commodity</option></select>
+          </label>
+        </div>
+        <button class="primary" id="mandi-button" type="button" disabled>Show mandi prices</button>
+        <div class="status" id="mandi-status" aria-live="polite"></div>
+        <div class="mandi-table-wrap" id="mandi-table-wrap" hidden>
+          <table class="mandi-table">
+            <thead>
+              <tr>
+                <th id="mandi-market-head">Market</th>
+                <th id="mandi-min-head">Min price</th>
+                <th id="mandi-max-head">Max price</th>
+                <th id="mandi-modal-head">Modal price</th>
+                <th id="mandi-date-head">Price date</th>
+              </tr>
+            </thead>
+            <tbody id="mandi-output"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -1333,6 +1482,46 @@
         }
       };
 
+      const mandiCopy = {
+        English: ['Daily market prices','Mandi Prices','View official daily prices from data.gov.in.','State / Union Territory','District','Commodity','Select state','Select district','Select commodity','Show mandi prices','Market','Min price','Max price','Modal price','Price date','Loading mandi prices...','No prices were found for this selection.','Select a state, district and commodity.'],
+        Hindi: ['दैनिक मंडी भाव','मंडी भाव','data.gov.in से आधिकारिक दैनिक भाव देखें।','राज्य / केंद्र शासित प्रदेश','जिला','फसल','राज्य चुनें','जिला चुनें','फसल चुनें','मंडी भाव दिखाएं','मंडी','न्यूनतम भाव','अधिकतम भाव','मोडल भाव','भाव की तारीख','मंडी भाव लोड हो रहे हैं...','इस चयन के लिए कोई भाव नहीं मिला।','राज्य, जिला और फसल चुनें।'],
+        Odia: ['ଦୈନିକ ବଜାର ଦର','ମଣ୍ଡି ଦର','data.gov.inରୁ ସରକାରୀ ଦୈନିକ ଦର ଦେଖନ୍ତୁ।','ରାଜ୍ୟ / କେନ୍ଦ୍ରଶାସିତ ଅଞ୍ଚଳ','ଜିଲ୍ଲା','ବସ୍ତୁ','ରାଜ୍ୟ ବାଛନ୍ତୁ','ଜିଲ୍ଲା ବାଛନ୍ତୁ','ବସ୍ତୁ ବାଛନ୍ତୁ','ମଣ୍ଡି ଦର ଦେଖନ୍ତୁ','ମଣ୍ଡି','ସର୍ବନିମ୍ନ ଦର','ସର୍ବୋଚ୍ଚ ଦର','ମୋଡାଲ ଦର','ଦର ତାରିଖ','ମଣ୍ଡି ଦର ଲୋଡ୍ ହେଉଛି...','ଏହି ଚୟନ ପାଇଁ କୌଣସି ଦର ମିଳିଲା ନାହିଁ।','ରାଜ୍ୟ, ଜିଲ୍ଲା ଓ ବସ୍ତୁ ବାଛନ୍ତୁ।'],
+        Bengali: ['দৈনিক বাজারদর','মান্ডি দর','data.gov.in থেকে সরকারি দৈনিক দর দেখুন।','রাজ্য / কেন্দ্রশাসিত অঞ্চল','জেলা','পণ্য','রাজ্য বেছে নিন','জেলা বেছে নিন','পণ্য বেছে নিন','মান্ডি দর দেখান','বাজার','সর্বনিম্ন দর','সর্বোচ্চ দর','মডাল দর','দরের তারিখ','মান্ডি দর লোড হচ্ছে...','এই নির্বাচনের জন্য কোনো দর পাওয়া যায়নি।','রাজ্য, জেলা এবং পণ্য বেছে নিন।'],
+        Kannada: ['ದೈನಿಕ ಮಾರುಕಟ್ಟೆ ಬೆಲೆ','ಮಂಡಿ ಬೆಲೆ','data.gov.in ನ ಅಧಿಕೃತ ದೈನಿಕ ಬೆಲೆಗಳನ್ನು ನೋಡಿ.','ರಾಜ್ಯ / ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶ','ಜಿಲ್ಲೆ','ಸರಕು','ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ','ಜಿಲ್ಲೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ','ಸರಕನ್ನು ಆಯ್ಕೆಮಾಡಿ','ಮಂಡಿ ಬೆಲೆ ತೋರಿಸಿ','ಮಾರುಕಟ್ಟೆ','ಕನಿಷ್ಠ ಬೆಲೆ','ಗರಿಷ್ಠ ಬೆಲೆ','ಮಾದರಿ ಬೆಲೆ','ಬೆಲೆ ದಿನಾಂಕ','ಮಂಡಿ ಬೆಲೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ...','ಈ ಆಯ್ಕೆಗಾಗಿ ಯಾವುದೇ ಬೆಲೆ ಕಂಡುಬಂದಿಲ್ಲ.','ರಾಜ್ಯ, ಜಿಲ್ಲೆ ಮತ್ತು ಸರಕನ್ನು ಆಯ್ಕೆಮಾಡಿ.'],
+        Gujarati: ['દૈનિક બજાર ભાવ','મંડી ભાવ','data.gov.in પરથી સત્તાવાર દૈનિક ભાવ જુઓ.','રાજ્ય / કેન્દ્રશાસિત પ્રદેશ','જિલ્લો','પૈદાશ','રાજ્ય પસંદ કરો','જિલ્લો પસંદ કરો','પૈદાશ પસંદ કરો','મંડી ભાવ બતાવો','બજાર','ન્યૂનતમ ભાવ','મહત્તમ ભાવ','મોડલ ભાવ','ભાવની તારીખ','મંડી ભાવ લોડ થઈ રહ્યા છે...','આ પસંદગી માટે કોઈ ભાવ મળ્યા નથી.','રાજ્ય, જિલ્લો અને પૈદાશ પસંદ કરો.'],
+        Punjabi: ['ਰੋਜ਼ਾਨਾ ਮੰਡੀ ਰੇਟ','ਮੰਡੀ ਰੇਟ','data.gov.in ਤੋਂ ਅਧਿਕਾਰਤ ਰੋਜ਼ਾਨਾ ਰੇਟ ਵੇਖੋ।','ਰਾਜ / ਕੇਂਦਰ ਸ਼ਾਸਿਤ ਪ੍ਰਦੇਸ਼','ਜ਼ਿਲ੍ਹਾ','ਫ਼ਸਲ','ਰਾਜ ਚੁਣੋ','ਜ਼ਿਲ੍ਹਾ ਚੁਣੋ','ਫ਼ਸਲ ਚੁਣੋ','ਮੰਡੀ ਰੇਟ ਦਿਖਾਓ','ਮੰਡੀ','ਘੱਟੋ-ਘੱਟ ਰੇਟ','ਵੱਧ ਤੋਂ ਵੱਧ ਰੇਟ','ਮਾਡਲ ਰੇਟ','ਰੇਟ ਮਿਤੀ','ਮੰਡੀ ਰੇਟ ਲੋਡ ਹੋ ਰਹੇ ਹਨ...','ਇਸ ਚੋਣ ਲਈ ਕੋਈ ਰੇਟ ਨਹੀਂ ਮਿਲਿਆ।','ਰਾਜ, ਜ਼ਿਲ੍ਹਾ ਅਤੇ ਫ਼ਸਲ ਚੁਣੋ।'],
+        Tamil: ['தினசரி சந்தை விலை','மண்டி விலை','data.gov.in இலிருந்து அதிகாரப்பூர்வ தினசரி விலைகளைப் பார்க்கவும்.','மாநிலம் / ஒன்றியப் பகுதி','மாவட்டம்','பொருள்','மாநிலத்தைத் தேர்வு செய்யவும்','மாவட்டத்தைத் தேர்வு செய்யவும்','பொருளைத் தேர்வு செய்யவும்','மண்டி விலையைக் காட்டு','சந்தை','குறைந்த விலை','அதிக விலை','மாதிரி விலை','விலை தேதி','மண்டி விலைகள் ஏற்றப்படுகின்றன...','இந்தத் தேர்வுக்கு விலைகள் கிடைக்கவில்லை.','மாநிலம், மாவட்டம் மற்றும் பொருளைத் தேர்வு செய்யவும்.'],
+        Telugu: ['రోజువారీ మార్కెట్ ధర','మండి ధర','data.gov.in నుండి అధికారిక రోజువారీ ధరలను చూడండి.','రాష్ట్రం / కేంద్ర పాలిత ప్రాంతం','జిల్లా','పంట','రాష్ట్రాన్ని ఎంచుకోండి','జిల్లాను ఎంచుకోండి','పంటను ఎంచుకోండి','మండి ధరలు చూపించు','మండి','కనిష్ట ధర','గరిష్ట ధర','మోడల్ ధర','ధర తేదీ','మండి ధరలు లోడ్ అవుతున్నాయి...','ఈ ఎంపికకు ధరలు కనబడలేదు.','రాష్ట్రం, జిల్లా మరియు పంటను ఎంచుకోండి.'],
+        Malayalam: ['ദിനസരി മാർക്കറ്റ് വില','മണ്ഡി വില','data.gov.in-ൽ നിന്നുള്ള ഔദ്യോഗിക ദിനസരി വിലകൾ കാണുക.','സംസ്ഥാനം / കേന്ദ്രഭരണപ്രദേശം','ജില്ല','വിള','സംസ്ഥാനം തിരഞ്ഞെടുക്കുക','ജില്ല തിരഞ്ഞെടുക്കുക','വിള തിരഞ്ഞെടുക്കുക','മണ്ഡി വിലകൾ കാണിക്കുക','മണ്ഡി','കുറഞ്ഞ വില','കൂടിയ വില','മോഡൽ വില','വില തീയതി','മണ്ഡി വിലകൾ ലോഡ് ചെയ്യുന്നു...','ഈ തിരഞ്ഞെടുപ്പിന് വിലകളൊന്നും കണ്ടെത്തിയില്ല.','സംസ്ഥാനം, ജില്ലയും വിളയും തിരഞ്ഞെടുക്കുക.'],
+        Urdu: ['روزانہ منڈی ریٹ','منڈی ریٹ','data.gov.in سے باضابطہ روزانہ ریٹ دیکھیں۔','ریاست / یونین ٹیریٹری','ضلع','اجناس','ریاست منتخب کریں','ضلع منتخب کریں','اجناس منتخب کریں','منڈی ریٹ دکھائیں','منڈی','کم از کم ریٹ','زیادہ سے زیادہ ریٹ','موڈل ریٹ','ریٹ کی تاریخ','منڈی ریٹ لوڈ ہو رہے ہیں...','اس انتخاب کے لیے کوئی ریٹ نہیں ملا۔','ریاست، ضلع اور اجناس منتخب کریں۔'],
+        Marathi: ['दैनंदिन बाजारभाव','मंडी भाव','data.gov.in मधील अधिकृत दैनंदिन भाव पहा.','राज्य / केंद्रशासित प्रदेश','जिल्हा','पीक','राज्य निवडा','जिल्हा निवडा','पीक निवडा','मंडी भाव दाखवा','मंडी','किमान भाव','कमाल भाव','मोडल भाव','भाव तारीख','मंडी भाव लोड होत आहेत...','या निवडीसाठी कोणतेही भाव सापडले नाहीत.','राज्य, जिल्हा आणि पीक निवडा.']
+      };
+
+      function mandiText(index) {
+        const selected = mandiCopy[lang()[0]] || mandiCopy.English;
+        return selected[index];
+      }
+
+      function updateMandiLanguage() {
+        const tab = $('mandi-tab');
+        tab.innerHTML = `<span class="tab-icon">📊</span>${mandiText(1)}`;
+        $('mandi-eyebrow').textContent = mandiText(0);
+        $('mandi-title').textContent = mandiText(1);
+        $('mandi-subtitle').textContent = mandiText(2);
+        $('mandi-state-label-text').textContent = mandiText(3);
+        $('mandi-district-label-text').textContent = mandiText(4);
+        $('mandi-commodity-label-text').textContent = mandiText(5);
+        if ($('mandi-state').options.length) $('mandi-state').options[0].textContent = mandiText(6);
+        if ($('mandi-district').options.length) $('mandi-district').options[0].textContent = mandiText(7);
+        if ($('mandi-commodity').options.length) $('mandi-commodity').options[0].textContent = mandiText(8);
+        $('mandi-button').textContent = mandiText(9);
+        $('mandi-market-head').textContent = mandiText(10);
+        $('mandi-min-head').textContent = mandiText(11);
+        $('mandi-max-head').textContent = mandiText(12);
+        $('mandi-modal-head').textContent = mandiText(13);
+        $('mandi-date-head').textContent = mandiText(14);
+      }
+
       function nearbyText(key) {
         const selected = nearbyCopy[lang()[0]] || nearbyCopy.English;
         return selected[key] || nearbyCopy.English[key] || key;
@@ -1480,13 +1669,137 @@
       }
 
       updateNearbyLanguage();
+      updateMandiLanguage();
+
+      function fillMandiSelect(selectId, placeholder, values) {
+        const select = $(selectId);
+        select.replaceChildren();
+        const placeholderOption = document.createElement('option');
+        placeholderOption.value = '';
+        placeholderOption.textContent = placeholder;
+        select.append(placeholderOption);
+        values.forEach(value => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = value;
+          select.append(option);
+        });
+      }
+
+      async function loadMandiStates(force = false) {
+        const stateSelect = $('mandi-state');
+        if (!force && stateSelect.options.length > 1) return;
+        setLoading('mandi-status', true, mandiText(15));
+        const data = await api('/api/mandi/states', 'mandi-status');
+        if (!data) return;
+        if (!data.states || !data.states.length) {
+          setError('mandi-status', mandiText(16));
+          return;
+        }
+        fillMandiSelect('mandi-state', mandiText(6), data.states);
+        fillMandiSelect('mandi-district', mandiText(7), []);
+        fillMandiSelect('mandi-commodity', mandiText(8), []);
+        $('mandi-district').disabled = true;
+        $('mandi-commodity').disabled = true;
+        $('mandi-button').disabled = true;
+        $('mandi-status').textContent = '';
+      }
+
+      async function loadMandiDistricts() {
+        const state = $('mandi-state').value;
+        fillMandiSelect('mandi-district', mandiText(7), []);
+        fillMandiSelect('mandi-commodity', mandiText(8), []);
+        $('mandi-district').disabled = true;
+        $('mandi-commodity').disabled = true;
+        $('mandi-button').disabled = true;
+        $('mandi-table-wrap').hidden = true;
+        if (!state) return;
+        setLoading('mandi-status', true, mandiText(15));
+        const data = await api(`/api/mandi/districts?state=${encodeURIComponent(state)}`, 'mandi-status');
+        if (!data) return;
+        if (!data.districts || !data.districts.length) {
+          setError('mandi-status', mandiText(16));
+          return;
+        }
+        fillMandiSelect('mandi-district', mandiText(7), data.districts);
+        $('mandi-district').disabled = false;
+        $('mandi-status').textContent = '';
+      }
+
+      async function loadMandiCommodities() {
+        const state = $('mandi-state').value;
+        const district = $('mandi-district').value;
+        fillMandiSelect('mandi-commodity', mandiText(8), []);
+        $('mandi-commodity').disabled = true;
+        $('mandi-button').disabled = true;
+        $('mandi-table-wrap').hidden = true;
+        if (!district) return;
+        setLoading('mandi-status', true, mandiText(15));
+        const data = await api(
+          `/api/mandi/commodities?state=${encodeURIComponent(state)}&district=${encodeURIComponent(district)}`,
+          'mandi-status'
+        );
+        if (!data) return;
+        if (!data.commodities || !data.commodities.length) {
+          setError('mandi-status', mandiText(16));
+          return;
+        }
+        fillMandiSelect('mandi-commodity', mandiText(8), data.commodities);
+        $('mandi-commodity').disabled = false;
+        $('mandi-status').textContent = '';
+      }
+
+      async function showMandiPrices() {
+        const state = $('mandi-state').value;
+        const district = $('mandi-district').value;
+        const commodity = $('mandi-commodity').value;
+        if (!state || !district || !commodity) {
+          setError('mandi-status', mandiText(17));
+          return;
+        }
+        setLoading('mandi-status', true, mandiText(15));
+        const data = await api(
+          `/api/mandi/prices?state=${encodeURIComponent(state)}&district=${encodeURIComponent(district)}&commodity=${encodeURIComponent(commodity)}`,
+          'mandi-status'
+        );
+        if (!data) return;
+        if (!data.prices || !data.prices.length) {
+          $('mandi-table-wrap').hidden = true;
+          setError('mandi-status', mandiText(16));
+          return;
+        }
+        const output = $('mandi-output');
+        output.replaceChildren();
+        data.prices.forEach(price => {
+          const row = document.createElement('tr');
+          [
+            price.market,
+            price.min_price ? `₹${price.min_price}` : '-',
+            price.max_price ? `₹${price.max_price}` : '-',
+            price.modal_price ? `₹${price.modal_price}` : '-',
+            price.price_date || '-'
+          ].forEach((value, index) => {
+            const cell = document.createElement('td');
+            cell.textContent = value;
+            if (index >= 1 && index <= 3) cell.classList.add('mandi-price');
+            row.append(cell);
+          });
+          output.append(row);
+        });
+        $('mandi-table-wrap').hidden = false;
+        $('mandi-status').textContent = '';
+      }
 
       function showPanel(name) {
-        if (name !== 'leaf') stopCamera(true);
+        if (name !== 'leaf') {
+          stopCamera(true);
+          stopRecordedVideo(true);
+        }
         document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === name));
         document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.panel === name));
         const panel = $(name);
         if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (name === 'mandi') loadMandiStates();
       }
 
       document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showPanel(t.dataset.panel)));
@@ -1703,9 +2016,19 @@
       }
 
       let selectedFile = null;
+      let videoFramesForAnalysis = [];
       let cameraStream = null;
       let cameraFacing = 'environment';
       let cameraScanInProgress = false;
+      let recordedVideoStream = null;
+      let mediaRecorder = null;
+      let recordingChunks = [];
+      let recordingTimer = null;
+      let recordingSeconds = 0;
+      let isRecording = false;
+      let videoObjectUrl = null;
+      let suppressRecordingStop = false;
+      let retakeMode = null;
 
       function stopCamera(quiet = false) {
         if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
@@ -1717,11 +2040,45 @@
         if (!quiet) setLoading('leaf-status', false);
       }
 
+      function releaseRecordedVideoStream() {
+        if (recordedVideoStream) recordedVideoStream.getTracks().forEach(track => track.stop());
+        recordedVideoStream = null;
+        const preview = $('video-preview');
+        preview.srcObject = null;
+      }
+
+      function stopRecordedVideo(quiet = false) {
+        if (isRecording && mediaRecorder && mediaRecorder.state !== 'inactive') {
+          suppressRecordingStop = true;
+          mediaRecorder.stop();
+        }
+        if (recordingTimer) clearInterval(recordingTimer);
+        recordingTimer = null;
+        isRecording = false;
+        mediaRecorder = null;
+        recordingChunks = [];
+        releaseRecordedVideoStream();
+        const preview = $('video-preview');
+        preview.pause();
+        preview.srcObject = null;
+        $('video-panel').hidden = true;
+        $('video-live').hidden = true;
+        $('record-timer').hidden = true;
+        $('stop-recording').hidden = true;
+        $('cancel-recording').hidden = true;
+        $('close-recording').hidden = true;
+        $('record-video').disabled = false;
+        if (!quiet) setLoading('leaf-status', false);
+      }
+
       async function startCamera() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           setError('leaf-status', 'Live camera is not supported here. Use Choose photo instead.');
           return;
         }
+        stopRecordedVideo(true);
+        $('video-panel').hidden = true;
+        $('retake-actions').hidden = true;
         $('open-camera').disabled = true;
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
@@ -1807,22 +2164,342 @@
           if (totalSize > 4_000_000) {
             throw new Error('The frames are too large. Try again in better light.');
           }
-          const form = new FormData();
-          frames.forEach((frame, index) => form.append('photos', frame, `leaf-frame-${index + 1}.jpg`));
-          form.append('lang', lang()[0]);
-          const data = await api('/api/disease', 'leaf-status', { method: 'POST', body: form });
-          if (data) {
-            $('preview').src = URL.createObjectURL(frames[0]);
-            $('preview').classList.add('visible');
-            renderAIText($('leaf-output'), data.answer);
-          }
+          stopCamera(true);
+          selectedFile = null;
+          videoFramesForAnalysis = frames.map((blob, index) => ({
+            blob,
+            name: `leaf-frame-${index + 1}.jpg`
+          }));
+          retakeMode = 'photo';
+          $('frame-gallery').replaceChildren();
+          frames.forEach(frame => {
+            const image = document.createElement('img');
+            image.src = URL.createObjectURL(frame);
+            image.alt = 'Captured leaf frame';
+            $('frame-gallery').append(image);
+          });
+          $('preview').classList.remove('visible');
+          $('retake-actions').hidden = false;
+          $('leaf-status').classList.remove('error');
+          $('leaf-status').textContent = '3 frames captured. Camera turned off. Click Detect disease to analyze.';
         } catch (error) {
+          stopCamera(true);
           setError('leaf-status', error.message || 'Could not scan the leaf. Please try again.');
         } finally {
           cameraScanInProgress = false;
           $('scan-camera').disabled = false;
         }
       }
+
+      function preferredRecorderMimeType() {
+        if (!window.MediaRecorder) return '';
+        return ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4']
+          .find(type => MediaRecorder.isTypeSupported(type)) || '';
+      }
+
+      async function startVideoRecording() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setError('leaf-status', 'Video recording is not supported here. Upload a video instead.');
+          return;
+        }
+        if (!window.MediaRecorder) {
+          setError('leaf-status', 'This browser cannot record video. Upload an MP4 or WebM video instead.');
+          return;
+        }
+        stopCamera(true);
+        stopRecordedVideo(true);
+        suppressRecordingStop = false;
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280 },
+              height: { ideal: 720 }
+            },
+            audio: false
+          });
+          recordedVideoStream = stream;
+          const preview = $('video-preview');
+          preview.srcObject = stream;
+          await preview.play();
+          $('video-panel').hidden = false;
+          $('video-panel-title').textContent = 'Record leaf video';
+          $('video-live').hidden = false;
+          $('record-timer').hidden = false;
+          $('stop-recording').hidden = false;
+          $('cancel-recording').hidden = false;
+          $('close-recording').hidden = false;
+          $('retake-actions').hidden = true;
+          retakeMode = 'video';
+          $('video-hint').textContent = 'Hold one leaf in frame. Recording stops automatically after 10 seconds.';
+          $('record-video').disabled = true;
+
+          const mimeType = preferredRecorderMimeType();
+          mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+          recordingChunks = [];
+          mediaRecorder.addEventListener('dataavailable', event => {
+            if (event.data.size) recordingChunks.push(event.data);
+          });
+          mediaRecorder.addEventListener('stop', () => {
+            isRecording = false;
+            if (recordingTimer) clearInterval(recordingTimer);
+            recordingTimer = null;
+            $('video-live').hidden = true;
+            $('record-timer').hidden = true;
+            $('stop-recording').hidden = true;
+            $('cancel-recording').hidden = true;
+            $('close-recording').hidden = true;
+            releaseRecordedVideoStream();
+            if (suppressRecordingStop) {
+              suppressRecordingStop = false;
+              return;
+            }
+            if (!recordingChunks.length) {
+              setError('leaf-status', 'No video was captured. Please try recording again.');
+              stopRecordedVideo(true);
+              return;
+            }
+            const type = mediaRecorder.mimeType || mimeType || 'video/webm';
+            const blob = new Blob(recordingChunks, { type });
+            processVideoBlob(blob, 'recorded-leaf-video');
+          }, { once: true });
+
+          recordingSeconds = 0;
+          $('record-timer').textContent = '00:00';
+          isRecording = true;
+          mediaRecorder.start(250);
+          recordingTimer = setInterval(() => {
+            recordingSeconds += 1;
+            $('record-timer').textContent = `00:${String(recordingSeconds).padStart(2, '0')}`;
+            if (recordingSeconds >= 10) stopRecordingVideo();
+          }, 1000);
+        } catch (error) {
+          stopRecordedVideo(true);
+          releaseRecordedVideoStream();
+          $('record-video').disabled = false;
+          if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
+            setError('leaf-status', 'Camera permission denied. Allow camera access or upload a video.');
+          } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
+            setError('leaf-status', 'No camera was found. Upload a video instead.');
+          } else if (error.name === 'NotReadableError') {
+            setError('leaf-status', 'The camera is busy or unavailable. Close other camera apps and try again.');
+          } else {
+            setError('leaf-status', 'Could not start video recording. Upload a video instead.');
+          }
+        }
+      }
+
+      function stopRecordingVideo() {
+        if (!isRecording || !mediaRecorder || mediaRecorder.state === 'inactive') return;
+        mediaRecorder.stop();
+      }
+
+      function cancelRecordingVideo() {
+        suppressRecordingStop = true;
+        if (isRecording && mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        } else {
+          stopRecordedVideo(true);
+        }
+      }
+
+      function supportedVideoFile(file) {
+        const allowedTypes = ['video/mp4', 'video/webm', 'video/quicktime', 'video/x-m4v', 'video/mpeg'];
+        const allowedExtensions = /\.(mp4|m4v|mov|webm|mpeg|mpg)$/i;
+        return allowedTypes.includes(file.type) || (!file.type && allowedExtensions.test(file.name));
+      }
+
+      function waitForVideoEvent(video, eventName) {
+        return new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            cleanup();
+            reject(new Error('The video took too long to load.'));
+          }, 15000);
+          function cleanup() {
+            clearTimeout(timeout);
+            video.removeEventListener(eventName, onSuccess);
+            video.removeEventListener('error', onError);
+          }
+          function onSuccess() { cleanup(); resolve(); }
+          function onError() { cleanup(); reject(new Error('This video format cannot be decoded by your browser.'));}
+          video.addEventListener(eventName, onSuccess, { once: true });
+          video.addEventListener('error', onError, { once: true });
+        });
+      }
+
+      async function seekVideo(video, time) {
+        if (Math.abs(video.currentTime - time) < .03) return;
+        const promise = waitForVideoEvent(video, 'seeked');
+        video.currentTime = Math.min(time, Math.max(0, video.duration - .05));
+        await promise;
+      }
+
+      function analyzeFrame(canvas) {
+        const sample = document.createElement('canvas');
+        sample.width = 160;
+        sample.height = 90;
+        const context = sample.getContext('2d', { willReadFrequently: true });
+        context.drawImage(canvas, 0, 0, sample.width, sample.height);
+        const pixels = context.getImageData(0, 0, sample.width, sample.height).data;
+        let sum = 0;
+        let sumSquared = 0;
+        let greenCount = 0;
+        for (let index = 0; index < pixels.length; index += 4) {
+          const r = pixels[index];
+          const g = pixels[index + 1];
+          const b = pixels[index + 2];
+          const luminance = (r * 299 + g * 587 + b * 114) / 1000;
+          sum += luminance;
+          sumSquared += luminance * luminance;
+          if (g > r * 1.05 && g > b * 1.08 && g > 45) greenCount += 1;
+        }
+        const count = pixels.length / 4;
+        const mean = sum / count;
+        const contrast = Math.sqrt(Math.max(0, sumSquared / count - mean * mean));
+        return { mean, contrast, greenRatio: greenCount / count };
+      }
+
+      async function encodeVideoFrame(video, maxDimension = 960, quality = .68) {
+        if (!video.videoWidth || !video.videoHeight) throw new Error('The video has no readable frames.');
+        const canvas = $('video-canvas');
+        const scale = Math.min(1, maxDimension / Math.max(video.videoWidth, video.videoHeight));
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        const analysis = analyzeFrame(canvas);
+        const blob = await canvasBlob(canvas, quality);
+        return { blob, time: video.currentTime, analysis };
+      }
+
+      async function processVideoBlob(blob, nameBase) {
+        stopCamera(true);
+        releaseRecordedVideoStream();
+        if (!blob || !blob.size) {
+          setError('leaf-status', 'The video is empty. Please record or upload another video.');
+          return;
+        }
+        if (videoObjectUrl) URL.revokeObjectURL(videoObjectUrl);
+        videoObjectUrl = URL.createObjectURL(blob);
+        const video = $('video-preview');
+        video.srcObject = null;
+        video.src = videoObjectUrl;
+        video.controls = true;
+        video.muted = true;
+        $('video-panel').hidden = false;
+        $('video-panel-title').textContent = 'Video selected';
+        $('video-live').hidden = true;
+        $('record-timer').hidden = true;
+        $('stop-recording').hidden = true;
+        $('cancel-recording').hidden = true;
+        $('close-recording').hidden = true;
+        $('video-hint').textContent = 'Extracting clear frames locally. The video is not uploaded.';
+        $('leaf-button').disabled = true;
+        setLoading('leaf-status', true, 'Checking video and selecting clear leaf frames...');
+
+        try {
+          if (video.readyState < 1) await waitForVideoEvent(video, 'loadedmetadata');
+          if (!Number.isFinite(video.duration)) {
+            try {
+              video.currentTime = 1e10;
+              await new Promise(resolve => {
+                const finish = () => {
+                  clearTimeout(timeout);
+                  video.removeEventListener('durationchange', finish);
+                  video.removeEventListener('timeupdate', finish);
+                  resolve();
+                };
+                const timeout = setTimeout(finish, 3000);
+                video.addEventListener('durationchange', finish, { once: true });
+                video.addEventListener('timeupdate', finish, { once: true });
+              });
+              video.currentTime = 0;
+            } catch (error) {}
+          }
+          if (!Number.isFinite(video.duration) || video.duration <= 0) {
+            throw new Error('Could not read the video duration.');
+          }
+          if (video.duration > 30.25) {
+            throw new Error('The video is longer than 30 seconds. Choose a shorter video.');
+          }
+          await video.pause();
+          const candidateCount = 12;
+          const candidates = [];
+          for (let index = 0; index < candidateCount; index += 1) {
+            const time = ((index + .5) / candidateCount) * video.duration;
+            await seekVideo(video, time);
+            const candidate = await encodeVideoFrame(video);
+            if (candidate.analysis.mean >= 35 &&
+                candidate.analysis.contrast >= 18 &&
+                candidate.analysis.greenRatio >= .05) {
+              candidates.push(candidate);
+            }
+          }
+          if (candidates.length < 3) {
+            throw new Error('The frames are unclear or show no clear leaf. Please record again in good light.');
+          }
+
+          candidates.sort((a, b) => {
+            const aScore = a.analysis.contrast + a.analysis.greenRatio * 100;
+            const bScore = b.analysis.contrast + b.analysis.greenRatio * 100;
+            return bScore - aScore;
+          });
+          const selected = [];
+          const separation = Math.max(.35, video.duration / 8);
+          for (const candidate of candidates) {
+            if (selected.every(item => Math.abs(item.time - candidate.time) >= separation)) {
+              selected.push(candidate);
+              if (selected.length === 5) break;
+            }
+          }
+          if (selected.length < 3) {
+            throw new Error('The frames are unclear or show no clear leaf. Please record again in good light.');
+          }
+
+          let frames = selected.map((item, index) => ({
+            blob: item.blob,
+            name: `${nameBase}-frame-${index + 1}.jpg`
+          }));
+          let total = frames.reduce((sum, frame) => sum + frame.blob.size, 0);
+          if (total > 4_000_000) {
+            const recompressed = [];
+            for (let index = 0; index < frames.length; index += 1) {
+              const time = selected[index].time;
+              await seekVideo(video, time);
+              recompressed.push(await encodeVideoFrame(video, 720, .52));
+            }
+            frames = recompressed.map((item, index) => ({
+              blob: item.blob,
+              name: `${nameBase}-frame-${index + 1}.jpg`
+            }));
+            total = frames.reduce((sum, frame) => sum + frame.blob.size, 0);
+          }
+          if (total > 4_000_000) {
+            throw new Error('The extracted frames are too large. Try a shorter or lower-resolution video.');
+          }
+
+          const gallery = $('frame-gallery');
+          gallery.replaceChildren();
+          frames.forEach(frame => {
+            const image = document.createElement('img');
+            image.src = URL.createObjectURL(frame.blob);
+            image.alt = 'Leaf frame used for disease analysis';
+            gallery.append(image);
+          });
+          $('preview').classList.remove('visible');
+          selectedFile = null;
+          videoFramesForAnalysis = frames;
+          retakeMode = nameBase.startsWith('recorded') ? 'video' : 'upload-video';
+          $('retake-actions').hidden = false;
+          $('leaf-status').classList.remove('error');
+          $('leaf-status').textContent = `${frames.length} clear frames ready. Click Detect disease to analyze.`;
+        } catch (error) {
+          setError('leaf-status', error.message || 'Could not process the video. Please try again.');
+        } finally {
+          $('leaf-button').disabled = false;
+          setLoading('leaf-status', false);
+        }
+      }
+
       function selectFile(file) {
         if (!file) return;
         if (!file.type.startsWith('image/')) {
@@ -1833,16 +2510,60 @@
           setError('leaf-status', 'The image is larger than 8 MB.');
           return;
         }
+        stopCamera(true);
+        stopRecordedVideo(true);
+        $('video-panel').hidden = true;
+        $('frame-gallery').replaceChildren();
+        videoFramesForAnalysis = [];
         selectedFile = file;
+        retakeMode = 'photo';
+        $('retake-actions').hidden = false;
         $('preview').src = URL.createObjectURL(file);
         $('preview').classList.add('visible');
         $('leaf-status').classList.remove('error');
         $('leaf-status').textContent = `${file.name} selected`;
       }
 
+      async function selectVideo(file) {
+        if (!file) return;
+        if (!supportedVideoFile(file)) {
+          setError('leaf-status', 'Unsupported video format. Choose MP4, WebM, MOV, M4V or MPEG.');
+          return;
+        }
+        selectedFile = null;
+        videoFramesForAnalysis = [];
+        $('frame-gallery').replaceChildren();
+        stopCamera(true);
+        stopRecordedVideo(true);
+        await processVideoBlob(file, 'uploaded-leaf-video');
+      }
+
+      async function retakeCapture() {
+        selectedFile = null;
+        videoFramesForAnalysis = [];
+        $('frame-gallery').replaceChildren();
+        $('preview').classList.remove('visible');
+        $('retake-actions').hidden = true;
+        if (retakeMode === 'video' || retakeMode === 'upload-video') {
+          await startVideoRecording();
+        } else {
+          await startCamera();
+        }
+      }
+
       async function leaf() {
+        if (videoFramesForAnalysis.length) {
+          const form = new FormData();
+          videoFramesForAnalysis.forEach(frame => form.append('photos', frame.blob, frame.name));
+          form.append('lang', lang()[0]);
+          $('leaf-button').disabled = true;
+          const data = await api('/api/disease', 'leaf-status', { method: 'POST', body: form });
+          $('leaf-button').disabled = false;
+          if (data) renderAIText($('leaf-output'), data.answer);
+          return;
+        }
         if (!selectedFile) {
-          setError('leaf-status', 'Choose a leaf photo first.');
+          setError('leaf-status', 'Choose a leaf photo or upload/record a leaf video first.');
           return;
         }
         const form = new FormData();
@@ -2251,8 +2972,14 @@
       });
       $('location-button').addEventListener('click', locate);
       $('photo').addEventListener('change', e => selectFile(e.target.files[0]));
+      $('video-upload').addEventListener('change', e => selectVideo(e.target.files[0]));
       $('leaf-button').addEventListener('click', leaf);
       $('open-camera').addEventListener('click', startCamera);
+      $('record-video').addEventListener('click', startVideoRecording);
+      $('stop-recording').addEventListener('click', stopRecordingVideo);
+      $('cancel-recording').addEventListener('click', cancelRecordingVideo);
+      $('close-recording').addEventListener('click', () => stopRecordedVideo(false));
+      $('retake-capture').addEventListener('click', retakeCapture);
       $('scan-camera').addEventListener('click', scanCamera);
       $('camera-video').addEventListener('click', scanCamera);
       $('camera-video').addEventListener('keydown', e => {
@@ -2263,6 +2990,7 @@
       });
       $('switch-camera').addEventListener('click', switchCamera);
       $('stop-camera').addEventListener('click', () => stopCamera(false));
+      $('cancel-camera').addEventListener('click', () => stopCamera(false));
       $('recommend-button').addEventListener('click', recommend);
       $('guide-button').addEventListener('click', guide);
       $('crop').addEventListener('keydown', e => { if (e.key === 'Enter') guide(); });
@@ -2314,7 +3042,17 @@
       $('nearby-location').addEventListener('keydown', e => {
         if (e.key === 'Enter') findNearby();
       });
-      $('lang').addEventListener('change', updateNearbyLanguage);
+      $('lang').addEventListener('change', () => {
+        updateNearbyLanguage();
+        updateMandiLanguage();
+      });
+      $('mandi-state').addEventListener('change', loadMandiDistricts);
+      $('mandi-district').addEventListener('change', loadMandiCommodities);
+      $('mandi-commodity').addEventListener('change', () => {
+        $('mandi-button').disabled = !$('mandi-commodity').value;
+        $('mandi-table-wrap').hidden = true;
+      });
+      $('mandi-button').addEventListener('click', showMandiPrices);
       $('fertilizer-crop').addEventListener('change', () => {
         const manual = $('fertilizer-crop').value === 'manual';
         $('fertilizer-manual-label').hidden = !manual;
@@ -2336,7 +3074,10 @@
         dropZone.classList.remove('dragging');
       }));
       dropZone.addEventListener('drop', e => selectFile(e.dataTransfer.files[0]));
-      window.addEventListener('pagehide', () => stopCamera(true));
+      window.addEventListener('pagehide', () => {
+        stopCamera(true);
+        stopRecordedVideo(true);
+      });
     })();
   </script>
 </body>

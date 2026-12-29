@@ -1,4 +1,5 @@
-import json, os, re, pathlib, httpx
+import json, os, re, pathlib, httpx, asyncio, shutil
+from urllib.parse import urlencode
 from datetime import date
 from math import asin, cos, radians, sin, sqrt
 from urllib.parse import quote
@@ -13,6 +14,8 @@ from google.genai import types
 load_dotenv()
 app = FastAPI(title="Krishi Sathi")
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+MANDI_RESOURCE_ID = "35985678-0d79-46b4-9ed6-6f13308a1d24"
+MANDI_API_URL = f"https://api.data.gov.in/resource/{MANDI_RESOURCE_ID}"
 SCHEMES_PATH = pathlib.Path(__file__).resolve().parent / "schemes.json"
 with SCHEMES_PATH.open(encoding="utf-8") as schemes_file:
     SCHEMES = json.load(schemes_file)["schemes"]
@@ -109,7 +112,7 @@ async def disease(
 ):
     uploads = photos or ([photo] if photo else [])
     if not uploads:
-        raise HTTPException(400, "Upload a leaf photo or three camera frames.")
+        raise HTTPException(400, "Upload a leaf photo or 3 to 5 leaf frames.")
 
     data_parts = []
     total_size = 0
@@ -122,18 +125,19 @@ async def disease(
 
     if len(uploads) == 1 and total_size > 8_000_000:
         raise HTTPException(400, "Upload an image under 8 MB.")
-    if len(uploads) == 3 and total_size > 4_000_000:
-        raise HTTPException(400, "The three camera frames must total under 4 MB.")
-    if len(uploads) not in (1, 3):
-        raise HTTPException(400, "Send one photo or exactly three camera frames.")
+    if len(uploads) in (3, 4, 5) and total_size > 4_000_000:
+        raise HTTPException(400, "The leaf frames must total under 4 MB.")
+    if len(uploads) not in (1, 3, 4, 5):
+        raise HTTPException(400, "Send one photo or 3 to 5 leaf frames.")
 
     prompt = (
-        "Examine the crop leaf image or all three camera frames. "
-        "Use the frames together to check consistency, but do not assume the leaf is healthy or diseased "
-        "when the image is blurry, too dark, unclear, cropped, or not a leaf. "
-        "If the image is unsuitable, ask the user to scan the leaf again and do not guess. "
-        "Otherwise give: likely disease, confidence level (low/medium/high), symptoms seen, treatment, "
-        "prevention, and how to protect nearby plants. Reply only in the selected language."
+        "Examine the crop leaf photo or all supplied leaf frames as one observation. "
+        "Use the frames together to check consistency. If they are blurry, too dark, unclear, cropped, "
+        "show no leaf, or do not provide enough evidence, explicitly ask the user to record or scan again "
+        "and do not guess a disease. For a usable leaf observation, report these sections in the selected "
+        "language: Likely disease, Confidence level (low/medium/high), Symptoms, Treatment, and Prevention. "
+        "Do not provide pesticide doses; advise following the product label and consulting a local "
+        "Krishi Vigyan Kendra or Kisan Call Centre. Reply only in the selected language."
     )
     return {"answer": ask([*data_parts, prompt], lang)}
 
@@ -614,5 +618,206 @@ async def nearby(query: NearbyQuery):
             "Confirm opening hours and current details with the official source."
         ),
     }
+
+
+def mandi_normalize_key(value):
+    return re.sub(r"[^a-z0-9]", "", str(value).lower())
+
+
+def mandi_field(record, *names):
+    wanted = {mandi_normalize_key(name) for name in names}
+    for key, value in record.items():
+        if mandi_normalize_key(key) in wanted and value not in (None, ""):
+            return str(value).strip()
+    return ""
+
+
+async def fetch_mandi_records(filters=None, paginate=True):
+    key = os.getenv("DATA_GOV_API_KEY", "").strip()
+    if not key:
+        raise HTTPException(503, "Mandi price service is unavailable because the API key is missing.")
+
+    all_records = []
+    page_size = 1000
+    offset = 0
+    try:
+        curl_path = shutil.which("curl.exe") or shutil.which("curl")
+        if curl_path:
+            params = {
+                "api-key": key,
+                "format": "json",
+                "limit": page_size,
+                "offset": offset,
+            }
+            for name, value in (filters or {}).items():
+                params[f"filters[{name}]"] = value
+            url = f"{MANDI_API_URL}?{urlencode(params)}"
+            process = await asyncio.create_subprocess_exec(
+                curl_path,
+                "--max-time",
+                "120",
+                "-sS",
+                "-L",
+                url,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            stdout, stderr = await process.communicate()
+            if process.returncode != 0:
+                raise httpx.HTTPError("data.gov.in request failed")
+            payload = json.loads(stdout.decode("utf-8"))
+            records = payload.get("records") or []
+            if not isinstance(records, list):
+                raise HTTPException(502, "Mandi price service returned an invalid response.")
+            all_records.extend(records)
+            try:
+                total = int(payload.get("total", len(all_records)))
+            except (TypeError, ValueError):
+                total = len(all_records)
+            offset += len(records)
+            while paginate and records and len(records) == page_size and offset < total:
+                params["offset"] = offset
+                url = f"{MANDI_API_URL}?{urlencode(params)}"
+                process = await asyncio.create_subprocess_exec(
+                    curl_path,
+                    "--max-time",
+                    "120",
+                    "-sS",
+                    "-L",
+                    url,
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE,
+                )
+                stdout, stderr = await process.communicate()
+                if process.returncode != 0:
+                    raise httpx.HTTPError("data.gov.in request failed")
+                payload = json.loads(stdout.decode("utf-8"))
+                records = payload.get("records") or []
+                if not isinstance(records, list):
+                    raise HTTPException(502, "Mandi price service returned an invalid response.")
+                all_records.extend(records)
+                offset += len(records)
+            return all_records
+
+        async with httpx.AsyncClient(
+            timeout=120,
+            trust_env=False,
+            follow_redirects=True,
+            headers={
+                "Accept": "application/json",
+                "User-Agent": "KrishiSathi/1.0",
+            },
+        ) as client:
+            while True:
+                params = {
+                    "api-key": key,
+                    "format": "json",
+                    "limit": page_size,
+                    "offset": offset,
+                }
+                for name, value in (filters or {}).items():
+                    params[f"filters[{name}]"] = value
+
+                response = await client.get(MANDI_API_URL, params=params)
+                response.raise_for_status()
+                payload = response.json()
+                records = payload.get("records") or []
+                if not isinstance(records, list):
+                    raise HTTPException(502, "Mandi price service returned an invalid response.")
+                all_records.extend(records)
+
+                try:
+                    total = int(payload.get("total", len(all_records)))
+                except (TypeError, ValueError):
+                    total = len(all_records)
+                offset += len(records)
+                if not paginate or not records or len(records) < page_size or offset >= total:
+                    break
+    except HTTPException:
+        raise
+    except httpx.HTTPStatusError as error:
+        if error.response.status_code in (401, 403):
+            raise HTTPException(502, "Mandi price service credentials were rejected. Try again later.")
+        raise HTTPException(502, "Mandi price service is unavailable. Try again later.")
+    except httpx.HTTPError:
+        raise HTTPException(502, "Mandi price service is unavailable. Try again later.")
+
+    return all_records
+
+
+@app.get("/api/mandi/states")
+async def mandi_states():
+    records = await fetch_mandi_records(paginate=False)
+    states = sorted({
+        value for record in records
+        if (value := mandi_field(record, "state", "state_name"))
+    }, key=str.casefold)
+    return {"states": states}
+
+
+@app.get("/api/mandi/districts")
+async def mandi_districts(state: str):
+    state = state.strip()
+    if not state:
+        raise HTTPException(400, "Select a state.")
+    records = await fetch_mandi_records({"state": state}, paginate=False)
+    districts = sorted({
+        value for record in records
+        if (value := mandi_field(record, "district", "district_name"))
+    }, key=str.casefold)
+    return {"districts": districts}
+
+
+@app.get("/api/mandi/commodities")
+async def mandi_commodities(state: str, district: str):
+    state = state.strip()
+    district = district.strip()
+    if not state or not district:
+        raise HTTPException(400, "Select a state and district.")
+    records = await fetch_mandi_records({"state": state, "district": district}, paginate=False)
+    commodities = sorted({
+        value for record in records
+        if (value := mandi_field(record, "commodity", "commodity_name"))
+    }, key=str.casefold)
+    return {"commodities": commodities}
+
+
+@app.get("/api/mandi/prices")
+async def mandi_prices(state: str, district: str, commodity: str):
+    state = state.strip()
+    district = district.strip()
+    commodity = commodity.strip()
+    if not state or not district or not commodity:
+        raise HTTPException(400, "Select a state, district and commodity.")
+
+    records = await fetch_mandi_records({
+        "state": state,
+        "district": district,
+        "commodity": commodity,
+    })
+    prices = []
+    seen = set()
+    for record in records:
+        market = mandi_field(record, "market", "market_name", "mandi")
+        min_price = mandi_field(record, "min_price", "minimum_price")
+        max_price = mandi_field(record, "max_price", "maximum_price")
+        modal_price = mandi_field(record, "modal_price", "model_price")
+        price_date = mandi_field(record, "arrival_date", "price_date", "date")
+        if not market:
+            continue
+        key = (market, min_price, max_price, modal_price, price_date)
+        if key in seen:
+            continue
+        seen.add(key)
+        prices.append({
+            "market": market,
+            "min_price": min_price,
+            "max_price": max_price,
+            "modal_price": modal_price,
+            "price_date": price_date,
+        })
+    prices.sort(key=lambda item: (item["price_date"], item["market"]), reverse=True)
+    return {"prices": prices}
+
 
 app.mount("/", StaticFiles(directory="static", html=True))
