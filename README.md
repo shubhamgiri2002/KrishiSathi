@@ -557,9 +557,4 @@ exist for a selection, use a different state, district or commodity.
 
 The complete project demonstration is available on Google Drive:
 
-https://drive.google.com/file/d/1bJujClZAAC3rv_mG6j6TXkt6By6u0i8p/view
-
-## License
-
-No license file is currently included. Add a license before distributing the
-project publicly.
+https://drive.google.com/file/d/10UuTvrG5bkuZ4kZnq3dIJgRdmOdxVE4V/view?usp=sharing
