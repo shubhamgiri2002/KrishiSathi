@@ -1,4 +1,4 @@
-import json, os, re, pathlib, httpx, asyncio, shutil
+import json, os, re, pathlib, httpx, asyncio, shutil, base64, hashlib
 from urllib.parse import urlencode
 from datetime import date
 from math import asin, cos, radians, sin, sqrt
@@ -25,11 +25,18 @@ with FERTILIZER_PATH.open(encoding="utf-8") as fertilizer_file:
 IRRIGATION_PATH = pathlib.Path(__file__).resolve().parent / "irrigation.json"
 with IRRIGATION_PATH.open(encoding="utf-8") as irrigation_file:
     IRRIGATION_DATA = json.load(irrigation_file)
+STATES_PATH = pathlib.Path(__file__).resolve().parent / "states.json"
+with STATES_PATH.open(encoding="utf-8") as states_file:
+    STATES_DATA = json.load(states_file)
 PLACES_PATH = pathlib.Path(__file__).resolve().parent / "places.json"
 with PLACES_PATH.open(encoding="utf-8") as places_file:
     PLACES_DATA = json.load(places_file)
 RULES = (
     "You are Krishi Sathi, a farming assistant for Indian farmers. Reply only in {lang}, in simple words. "
+    "Mark 3 to 6 important words or short phrases in every answer with **double asterisks**, "
+    "such as crop names, diseases, quantities, timing, pests and warnings. "
+    "Use bullet points or numbered lists where they improve clarity, and do not put double "
+    "asterisks around every word or use them for headings. "
     "Only answer questions about farming or this website's features. Allowed topics include crops, soil, seeds, "
     "irrigation, fertilizers, pests, plant diseases, farm weather, mandi prices, government farming schemes, "
     "livestock, and how to use this website. "
@@ -55,6 +62,41 @@ def ask(contents, lang):
     except Exception as e:
         raise HTTPException(502, f"AI service error: {e}")
 
+def ask_disease(contents, lang):
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        raise HTTPException(500, "Set GEMINI_API_KEY in the .env file")
+    try:
+        client = genai.Client(api_key=key)
+        instruction = (
+            "You are a crop disease and pest assistant. Reply only in {lang}. "
+            "Answer only questions about crop diseases and pests: symptoms, causes, treatment, "
+            "and prevention. For any unrelated question, reply exactly: "
+            "\"Invalid question. Please ask about crop diseases or pests.\" "
+            "Never guess pesticide doses. Tell the farmer to follow the product label and confirm "
+            "with the local Krishi Vigyan Kendra or Kisan Call Centre (1800-180-1551). "
+            "If an image is unclear, ask for another clear photo instead of guessing."
+        ).format(lang=lang)
+        r = client.models.generate_content(
+            model=MODEL,
+            contents=contents,
+            config=types.GenerateContentConfig(system_instruction=instruction),
+        )
+        return r.text or "No answer. Please try again."
+    except Exception as e:
+        raise HTTPException(502, f"AI service error: {e}")
+
+def disease_chat_is_unrelated(message: str) -> bool:
+    text = message.lower()
+    disease_terms = (
+        "disease", "pest", "fungus", "fungal", "bacteria", "bacterial", "virus", "viral",
+        "leaf", "leaves", "crop", "plant", "tomato", "wheat", "rice", "cotton", "potato",
+        "maize", "yellow", "spots", "spot", "blight", "rust", "mildew", "rot", "wilting",
+        "symptom", "cause", "treatment", "prevent", "prevention", "spray", "insect",
+        "mite", "aphid", "larva", "worm", "beetle", "infection", "pesticide",
+    )
+    return not any(term in text for term in disease_terms)
+
 def retrieve(q, k=3):
     words = set(re.findall(r"\w{3,}", q.lower()))
     chunks = [c for f in pathlib.Path("knowledge").glob("*.txt")
@@ -66,6 +108,10 @@ class Chat(BaseModel):
     message: str
     lang: str = "English"
     history: list[str] = []
+
+class SpeechQuery(BaseModel):
+    text: str = Field(min_length=1, max_length=6000)
+    lang: str = Field(default="English", max_length=50)
 
 class SchemeQuery(BaseModel):
     state: str = Field(min_length=2, max_length=100)
@@ -104,15 +150,110 @@ def chat(c: Chat):
               + f"\nFarmer: {c.message}")
     return {"answer": ask(prompt, c.lang)}
 
-@app.post("/api/disease")
-async def disease(
+
+ASK_SPEECH_CACHE: dict[str, str] = {}
+
+
+def plain_text_for_speech(text: str) -> str:
+    value = re.sub(r"<[^>]*>", " ", text)
+    value = re.sub(r"\*\*([^*]+)\*\*", r"\1", value)
+    value = re.sub(r"(?m)^\s*(?:[-*•]|\d+[.)])\s*", "", value)
+    value = re.sub(r"[*_#`]", "", value)
+    value = re.sub(r"\s+", " ", value).strip()
+    return value[:6000]
+
+
+def indian_human_speech_style(language: str) -> str:
+    language_names = {
+        "English": "English",
+        "Hindi": "Hindi",
+        "Odia": "Odia",
+        "Bengali": "Bengali",
+        "Kannada": "Kannada",
+        "Gujarati": "Gujarati",
+        "Punjabi": "Punjabi",
+        "Tamil": "Tamil",
+        "Telugu": "Telugu",
+        "Malayalam": "Malayalam",
+        "Urdu": "Urdu",
+        "Marathi": "Marathi",
+    }
+    language_name = language_names.get(language, language)
+    return (
+        f"Speak clearly in {language_name} only. "
+        "Use a warm, natural young adult Indian human female tone. "
+        "Sound friendly, calm, clear and reassuring, like a patient Indian farming assistant "
+        "speaking to a farmer. Use natural Indian pronunciation, subtle regional accent "
+        "appropriate to the language, slightly slow pace and conversational emphasis."
+    )
+
+
+@app.post("/api/chat/speech")
+def chat_speech(c: SpeechQuery):
+    key_value = os.getenv("GEMINI_API_KEY")
+    if not key_value:
+        raise HTTPException(503, "Gemini speech is not configured.")
+
+    spoken_text = plain_text_for_speech(c.text)
+    if not spoken_text:
+        raise HTTPException(400, "There is no spoken text.")
+
+    cache_key = hashlib.sha256(f"{c.lang}|{spoken_text}".encode("utf-8")).hexdigest()
+    cached = ASK_SPEECH_CACHE.get(cache_key)
+    if cached:
+        return {"audio_base64": cached, "mime_type": "audio/wav", "source": "gemini"}
+
+    try:
+        client = genai.Client(
+            api_key=key_value,
+            http_options={"api_version": "v1beta"},
+        )
+        interaction = client.interactions.create(
+            model=os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts"),
+            input=[{
+                "type": "user_input",
+                "content": [{
+                    "type": "text",
+                    "text": spoken_text,
+                    "annotations": [{
+                        "type": "speech_metadata",
+                        "style": indian_human_speech_style(c.lang),
+                    }],
+                }],
+            }],
+            response_format={"type": "audio"},
+            generation_config={
+                "speech_config": [{"voice": os.getenv("GEMINI_TTS_VOICE", "Kore")}],
+            },
+        )
+        audio = getattr(getattr(interaction, "output_audio", None), "data", None)
+        if not audio:
+            raise HTTPException(502, "Gemini returned no speech audio.")
+        if isinstance(audio, bytes):
+            audio_base64 = base64.b64encode(audio).decode("ascii")
+        else:
+            audio_base64 = str(audio)
+
+        if len(ASK_SPEECH_CACHE) >= 40:
+            ASK_SPEECH_CACHE.pop(next(iter(ASK_SPEECH_CACHE)))
+        ASK_SPEECH_CACHE[cache_key] = audio_base64
+        return {"audio_base64": audio_base64, "mime_type": "audio/wav", "source": "gemini"}
+    except HTTPException:
+        raise
+    except Exception as error:
+        raise HTTPException(502, f"Gemini speech unavailable: {error}")
+
+@app.post("/api/chat/media")
+async def chat_media(
+    message: str = Form(""),
+    lang: str = Form("English"),
+    history: list[str] | None = Form(None),
     photo: UploadFile | None = File(None),
     photos: list[UploadFile] | None = File(None),
-    lang: str = Form("English"),
 ):
     uploads = photos or ([photo] if photo else [])
-    if not uploads:
-        raise HTTPException(400, "Upload a leaf photo or 3 to 5 leaf frames.")
+    if not uploads and not message.strip():
+        raise HTTPException(400, "Type a farming question or attach a photo or video.")
 
     data_parts = []
     total_size = 0
@@ -122,24 +263,86 @@ async def disease(
         if not (upload.content_type or "").startswith("image/"):
             raise HTTPException(400, "Every upload must be an image.")
         data_parts.append(types.Part.from_bytes(data=data, mime_type=upload.content_type))
-
-    if len(uploads) == 1 and total_size > 8_000_000:
-        raise HTTPException(400, "Upload an image under 8 MB.")
-    if len(uploads) in (3, 4, 5) and total_size > 4_000_000:
-        raise HTTPException(400, "The leaf frames must total under 4 MB.")
-    if len(uploads) not in (1, 3, 4, 5):
+    if len(uploads) not in (0, 1, 3, 4, 5):
         raise HTTPException(400, "Send one photo or 3 to 5 leaf frames.")
+    if total_size > 4_000_000:
+        raise HTTPException(400, "Keep photos and extracted frames under 4 MB total.")
 
     prompt = (
-        "Examine the crop leaf photo or all supplied leaf frames as one observation. "
-        "Use the frames together to check consistency. If they are blurry, too dark, unclear, cropped, "
-        "show no leaf, or do not provide enough evidence, explicitly ask the user to record or scan again "
-        "and do not guess a disease. For a usable leaf observation, report these sections in the selected "
-        "language: Likely disease, Confidence level (low/medium/high), Symptoms, Treatment, and Prevention. "
-        "Do not provide pesticide doses; advise following the product label and consulting a local "
-        "Krishi Vigyan Kendra or Kisan Call Centre. Reply only in the selected language."
+        "You are a farming assistant for Indian farmers. Reply only in the selected language "
+        "and only about farming or Krishi Sathi. Use the conversation history for follow-up "
+        "questions, including questions about supplied crop photos or video frames.\n"
+        f"Conversation history:\n{'\\n'.join((history or [])[-10:])}\n"
+        f"Farmer: {message or 'Please analyze the supplied crop media.'}\n"
+        "For unrelated questions, reply only with: "
+        "\"Invalid question. Please ask a question related to farming or Krishi Sathi.\" "
+        "For unclear media, ask for another clear photo instead of guessing. "
+        "Never guess pesticide doses. Tell the farmer to follow the product label and confirm "
+        "with the local Krishi Vigyan Kendra or Kisan Call Centre (1800-180-1551)."
     )
     return {"answer": ask([*data_parts, prompt], lang)}
+
+@app.post("/api/disease")
+async def disease(
+    photo: UploadFile | None = File(None),
+    photos: list[UploadFile] | None = File(None),
+    lang: str = Form("English"),
+    message: str = Form(""),
+    history: list[str] | None = Form(None),
+):
+    uploads = photos or ([photo] if photo else [])
+    data_parts = []
+    total_size = 0
+    if uploads:
+        for upload in uploads:
+            data = await upload.read()
+            total_size += len(data)
+            if not (upload.content_type or "").startswith("image/"):
+                raise HTTPException(400, "Every upload must be an image.")
+            data_parts.append(types.Part.from_bytes(data=data, mime_type=upload.content_type))
+
+        if len(uploads) == 1 and total_size > 4_000_000:
+            raise HTTPException(400, "Upload an image under 4 MB.")
+        if len(uploads) in (3, 4, 5) and total_size > 4_000_000:
+            raise HTTPException(400, "The leaf frames must total under 4 MB.")
+        if len(uploads) not in (1, 3, 4, 5):
+            raise HTTPException(400, "Send one photo or 3 to 5 leaf frames.")
+
+    clean_message = message.strip()
+    conversation = "\n".join((history or [])[-10:])
+    if not uploads and not clean_message:
+        raise HTTPException(400, "Ask a crop disease or pest question, or upload a leaf photo.")
+
+    if uploads:
+        prompt = (
+            "You are a crop disease and pest assistant. Answer only about crop diseases and pests. "
+            f"Conversation history:\n{conversation}\nFarmer question: {clean_message or 'Analyze this image or leaf frames.'}\n"
+            "Examine the supplied crop leaf photo or frames as one observation. Use the conversation history "
+            "for follow-up questions, including questions about this photo or video. "
+            "For unrelated questions, reply exactly: "
+            "\"Invalid question. Please ask about crop diseases or pests.\" "
+            "If the image is blurry, too dark, unclear, cropped, shows no leaf, or lacks evidence, ask for "
+            "another clear photo instead of guessing. For a usable observation, report: Likely disease, "
+            "Confidence level (low/medium/high), Symptoms, Causes, Treatment, and Prevention. "
+            "Never guess pesticide doses. Tell the farmer to follow the product label and confirm with the "
+            "local Krishi Vigyan Kendra or Kisan Call Centre (1800-180-1551). Reply only in the selected language."
+        )
+        return {"answer": ask_disease([*data_parts, prompt], lang)}
+
+    if disease_chat_is_unrelated(clean_message) and not conversation.strip():
+        return {"answer": "Invalid question. Please ask about crop diseases or pests."}
+
+    prompt = (
+        "You are a crop disease and pest assistant. Use the conversation history for follow-up questions. "
+        f"Conversation history:\n{conversation}\nFarmer: {clean_message}\n"
+        "Reply only about symptoms, causes, treatment, prevention, or identification of crop diseases and pests. "
+        "For unrelated questions, reply exactly: "
+        "\"Invalid question. Please ask about crop diseases or pests.\" "
+        "Never guess pesticide doses. Tell the farmer to follow the product label and confirm with the "
+        "local Krishi Vigyan Kendra or Kisan Call Centre (1800-180-1551). "
+        "Reply only in the selected language."
+    )
+    return {"answer": ask_disease(prompt, lang)}
 
 @app.get("/api/guide")
 def guide(crop: str, lang: str = "English"):
@@ -745,13 +948,62 @@ async def fetch_mandi_records(filters=None, paginate=True):
     return all_records
 
 
+@app.get("/api/states")
+def state_details():
+    states = sorted(STATES_DATA.get("states", []), key=lambda item: item["name"].casefold())
+    return {
+        "states": states,
+        "last_verified": STATES_DATA.get("last_verified"),
+        "map_source": STATES_DATA.get("map_source"),
+        "map_source_url": STATES_DATA.get("map_source_url"),
+        "map_license": STATES_DATA.get("map_license"),
+        "map_license_url": STATES_DATA.get("map_license_url"),
+        "map_status": STATES_DATA.get("map_status"),
+    }
+
+
+@app.get("/api/states/{state_name}")
+def get_state_details(state_name: str):
+    normalized = state_name.strip().casefold()
+    state = None
+    for item in STATES_DATA.get("states", []):
+        names = [item["name"], *item.get("aliases", [])]
+        if normalized in {name.strip().casefold() for name in names}:
+            state = item
+            break
+    if not state:
+        raise HTTPException(404, "State details not available.")
+    return state
+
+
+MANDI_STATE_FALLBACK = [
+    "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh",
+    "Assam", "Bihar", "Chandigarh", "Chhattisgarh",
+    "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat",
+    "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand",
+    "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh",
+    "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland",
+    "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
+    "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
+]
+MANDI_STATES_CACHE = None
+
+
 @app.get("/api/mandi/states")
 async def mandi_states():
-    records = await fetch_mandi_records(paginate=False)
-    states = sorted({
-        value for record in records
-        if (value := mandi_field(record, "state", "state_name"))
-    }, key=str.casefold)
+    global MANDI_STATES_CACHE
+    if MANDI_STATES_CACHE is not None:
+        return {"states": MANDI_STATES_CACHE}
+    try:
+        records = await fetch_mandi_records(paginate=False)
+        discovered = {
+            value for record in records
+            if (value := mandi_field(record, "state", "state_name"))
+        }
+        states = sorted(set(MANDI_STATE_FALLBACK) | discovered, key=str.casefold)
+    except HTTPException:
+        states = list(MANDI_STATE_FALLBACK)
+    MANDI_STATES_CACHE = states
     return {"states": states}
 
 

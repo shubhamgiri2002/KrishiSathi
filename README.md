@@ -56,8 +56,15 @@ forecast for a selected district or town.
 
 ![Disease Detector](static/images/screenshot-04-disease-detector.png)
 
-Users can upload a photo or video, record a short clip, capture leaf frames,
-review the selected frames and receive a disease assessment.
+Users can ask the crop-health chatbot about symptoms, causes, treatment and
+prevention. The chatbot supports photo capture/upload and video recording/upload
+from a small attachment menu beside the rounded message bar.
+
+![Disease Detector chatbot](static/images/screenshot-14-disease-chat.png)
+
+The uploaded photo or extracted video frames can be sent alone or with a
+follow-up question. The 3 to 5 extracted frames are compressed locally and kept
+under 4 MB before analysis.
 
 ### 5. Crop choice
 
@@ -115,12 +122,23 @@ options and map fallback links.
 When a nearby place is not available in the verified local data, the app opens
 a Google Maps search for soil labs and other farm support.
 
+### 13. Farm Map
+
+![Farm Map](static/images/screenshot-13-farm-map.png)
+
+The Farm Map provides an interactive view of Indian states and union territories.
+Hovering or keyboard-focusing a region shows its name and enhances that state.
+Selecting a region opens its farming details, including seasonal crops, soil,
+climate, rainfall, irrigation sources, department links, KVK information and the
+Kisan Call Centre number.
+
 ## Features
 
 | Feature | What it does |
 |---|---|
-| Ask KrishiSathi | Farming-only chatbot with language selection, chat history, voice input, and text-to-speech |
+| Ask KrishiSathi | Farming-only chatbot with language selection, chat history, voice input, Gemini WAV speech, browser fallback and per-reply Listen controls |
 | Disease Detector | Upload photos/videos or use the camera to detect crop diseases from 3 to 5 clear frames |
+| Farm Map | Interactive state and union-territory map with hover names, state details and direct weather, mandi and scheme links |
 | Crop choice | Recommends crops from season, soil, water, and pH |
 | Crop guide | Generates a cultivation guide for a selected crop |
 | Mandi Prices | Shows official daily mandi prices from data.gov.in |
@@ -236,7 +254,7 @@ flowchart LR
 | Component | Responsibility |
 |---|---|
 | Browser UI | Displays tools and sends JSON or multipart requests |
-| API routes | Handles chat, disease, weather, mandi prices, schemes, fertilizer, irrigation, and nearby help |
+| API routes | Handles chat, disease, Farm Map, weather, mandi prices, schemes, fertilizer, irrigation, and nearby help |
 | Pydantic models | Validates request fields and allowed values |
 | JSON stores | Supplies verified or source-backed application data |
 | Gemini API | Generates language-specific answers |
@@ -269,6 +287,7 @@ flowchart LR
 |   `-- images/             Screenshots and visual assets
 |-- knowledge/              Trusted local text used by chat retrieval
 |-- schemes.json            Government scheme records
+|-- states.json             State and union-territory farming details and sources
 |-- fertilizers.json        Fertilizer recommendations and source metadata
 |-- irrigation.json         FAO crop stages and irrigation settings
 |-- places.json             Verified Odisha places
@@ -283,6 +302,9 @@ flowchart LR
 |---|---|---|
 | POST | `/api/chat` | Farming-only chatbot |
 | POST | `/api/disease` | One photo or 3 to 5 crop-leaf frames |
+| POST | `/api/chat/speech` | Gemini text-to-speech WAV audio for a chatbot reply |
+| GET | `/api/states` | Farm Map state and union-territory details |
+| GET | `/api/states/{state_name}` | Details for one state or union territory |
 | GET | `/api/mandi/states` | Available mandi states |
 | GET | `/api/mandi/districts` | Districts for a state |
 | GET | `/api/mandi/commodities` | Commodities for a state and district |
@@ -312,6 +334,20 @@ Content-Type: application/json
 
 The chatbot only answers farming and KrishiSathi feature questions. It accepts
 greetings and history-aware follow-up questions.
+
+### Ask chatbot speech
+
+The Ask chatbot generates speech through Gemini on the backend. It uses
+`gemini-3.8-flash-tts` by default for broader multilingual support and the
+`Kore` prebuilt female voice, with warm, natural, Indian-accented delivery,
+calm and clear speech, and a slightly slow pace. Set
+`GEMINI_TTS_MODEL` or `GEMINI_TTS_VOICE` in `.env` to override the defaults.
+
+Speech is returned as base64-encoded `audio/wav`, cached in the backend and
+browser, and played by only one `Audio` element at a time. If Gemini TTS fails,
+is unavailable or exceeds the account limit, the browser uses a matching
+female browser voice when available. Otherwise, the app shows a clear fallback
+message.
 
 ### Disease Detector
 
@@ -434,6 +470,9 @@ The app does not let AI invent deterministic records:
 - `fertilizers.json` contains source-backed crop doses and application splits.
 - `irrigation.json` contains crop stages, crop coefficients, soil triggers,
   irrigation efficiency, and source metadata.
+- `states.json` contains state and union-territory crop seasons, soil, climate,
+  rainfall, irrigation, department and KVK links, source links and verification
+  dates. Missing facts use `Not available` instead of guesses.
 - `places.json` contains verified Odisha KVK and soil lab records.
 - data.gov.in supplies daily mandi prices. The backend uses the
   `35985678-0d79-46b4-9ed6-6f13308a1d24` resource and paginates its records.
@@ -463,6 +502,8 @@ Create `.env`:
 ```dotenv
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_TTS_MODEL=gemini-3.8-flash-tts
+GEMINI_TTS_VOICE=Kore
 DATA_GOV_API_KEY=your_data_gov_api_key_here
 ```
 
@@ -552,6 +593,25 @@ curl.exe -F "photos=@frame1.jpg;type=image/jpeg" `
 
 This requires a valid Gemini API key.
 
+### Ask chatbot speech
+
+Test the backend speech endpoint:
+
+```powershell
+curl.exe -sS -X POST "http://127.0.0.1:8000/api/chat/speech" `
+  -H "Content-Type: application/json" `
+  -d '{\"text\":\"Wheat needs irrigation at crown root initiation.\",\"lang\":\"English\"}'
+```
+
+Confirm:
+
+- The response contains `audio_base64`, `mime_type: audio/wav`, and `source: gemini`.
+- Repeating the same text and language is served from cache.
+- If the key or TTS model is unavailable, the browser falls back to speech synthesis.
+- The fallback prefers a matching female browser voice and shows a message if none exists.
+- Gemini TTS free-tier availability and quotas can change; check the current Google
+  Gemini pricing and speech-generation documentation.
+
 ### Mandi prices
 
 Set `DATA_GOV_API_KEY` in `.env`, restart Uvicorn, then test:
@@ -576,12 +636,25 @@ Confirm:
 2. Open the camera, allow permission, and confirm the rear camera opens on a phone.
 3. Capture three frames or record a video for up to 10 seconds.
 4. Confirm the camera stops after capture/recording, on Close camera/Cancel, and when leaving the section.
-5. Test Nearby Help with a typed place and browser location.
-6. Test denied location permission and an unknown place.
-7. Change language and confirm UI labels update.
-8. Test all tabs at mobile width.
-9. Open Mandi Prices and select a state, district and commodity.
-10. Confirm the official price table appears and test missing/invalid API key behavior.
+5. Ask a farming question and confirm the response includes bold words and lists.
+6. Confirm no `**`, list markers or unsafe HTML are displayed or spoken.
+7. Unmute Ask and send a reply; confirm Gemini WAV audio prepares and plays.
+8. Click Listen again; confirm the browser reuses the generated or cached audio.
+9. Click mute while audio is playing; confirm playback stops immediately.
+10. Start listening from the mic; confirm speech stops, the listening panel opens and voice bars react.
+11. Stop or cancel listening; confirm the microphone is released and cancel restores the earlier text.
+12. Open Farm Map and hover over each state; confirm the state name appears and the state brightens.
+13. Select a state and confirm all farming details appear in the side panel.
+14. Move the pointer from the map to the details panel and confirm the panel remains open.
+15. Press Enter or Space on a keyboard-focused state and confirm it locks details.
+16. Test the state dropdown and close button.
+17. On mobile, tap states and confirm details appear below the map.
+18. Test Nearby Help with a typed place and browser location.
+19. Test denied location permission and an unknown place.
+20. Change language and confirm UI labels and voice recognition update.
+21. Open Mandi Prices and select a state, district and commodity.
+22. Confirm the official price table appears and test missing/invalid API key behavior.
+23. Test all tabs at mobile width.
 
 ## Security and safety
 
@@ -633,4 +706,4 @@ exist for a selection, use a different state, district or commodity.
 
 The complete project demonstration is available on Google Drive:
 
-https://drive.google.com/file/d/10UuTvrG5bkuZ4kZnq3dIJgRdmOdxVE4V/view?usp=sharing
+https://drive.google.com/file/d/1EMxmJK27zFinxi74xtke4OYLMFvYCJ4j/view?usp=sharing

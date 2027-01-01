@@ -171,7 +171,7 @@
       margin: auto;
       padding: 12px 0;
       display: grid;
-      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-template-columns: repeat(11, minmax(0, 1fr));
       gap: 8px;
     }
     .tab {
@@ -331,6 +331,362 @@
     .chat-side h3 { margin: 0 0 8px; font-size: 25px; }
     .chat-side p { margin: 0 0 18px; color: #dcece4; }
     .chat-side ul { padding-left: 20px; margin: 0; }
+
+    .ask-chat-card {
+      min-height: 620px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+      background:
+        linear-gradient(180deg, rgba(248,252,249,.98), rgba(242,248,244,.98)),
+        url("images/hero.jpg");
+      background-size: cover;
+    }
+    .ask-chat-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ask-new-chat-button {
+      min-height: 40px;
+      border: 1px solid #cfe0d3;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--green-800);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ask-new-chat-button { padding: 0 14px; }
+    .ask-chat-window {
+      min-height: 430px;
+      max-height: calc(100vh - 330px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 18px 8px 130px;
+      scrollbar-width: thin;
+    }
+    .ask-greeting {
+      margin: auto;
+      max-width: 620px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .ask-greeting-icon {
+      width: 68px;
+      height: 68px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      background: #edf5ef;
+      font-size: 38px;
+    }
+    .ask-greeting h3 {
+      margin: 0 0 18px;
+      color: var(--green-800);
+      font-size: clamp(24px, 3vw, 34px);
+    }
+    .ask-example-list {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+    .ask-example {
+      min-height: 42px;
+      border: 1px solid #d2e1d5;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--green-800);
+      padding: 9px 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .ask-message-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 9px;
+      max-width: 82%;
+    }
+    .ask-message-row.farmer { align-self: flex-end; flex-direction: row-reverse; }
+    .ask-message-row.assistant { align-self: flex-start; }
+    .ask-avatar {
+      flex: 0 0 38px;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #edf5ef;
+      font-size: 19px;
+    }
+    .ask-message-content { min-width: 0; }
+    .ask-bubble {
+      padding: 13px 16px;
+      border-radius: 18px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      animation: askBubbleIn .18s ease-out;
+    }
+    .ask-bubble p { margin: 0 0 8px; }
+    .ask-bubble p:last-child { margin-bottom: 0; }
+    .ask-bubble ul,
+    .ask-bubble ol { margin: 6px 0 8px; padding-left: 22px; }
+    .ask-bubble li { margin: 4px 0; }
+    .ask-bubble strong { font-weight: 800; }
+    .ask-message-row.farmer .ask-bubble {
+      background: var(--green-800);
+      color: var(--white);
+      border-bottom-right-radius: 5px;
+    }
+    .ask-message-row.assistant .ask-bubble {
+      background: var(--white);
+      border: 1px solid #dce9df;
+      color: var(--ink);
+      border-bottom-left-radius: 5px;
+    }
+    @keyframes askBubbleIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ask-listen-button {
+      margin-top: 7px;
+      border: 0;
+      background: transparent;
+      color: var(--green-700);
+      padding: 2px 4px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .ask-listen-button.loading {
+      color: var(--muted);
+    }
+    .ask-listen-button.speaking {
+      color: #9b2f20;
+    }
+    .ask-listen-button.speaking::after {
+      content: "";
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      margin-left: 6px;
+      border-radius: 50%;
+      background: #c83d32;
+      box-shadow: 6px 0 #c83d32, 12px 0 #c83d32;
+      animation: askSpeakPulse .8s infinite alternate;
+      vertical-align: middle;
+    }
+    .ask-reply-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .ask-mute-reply {
+      width: 36px;
+      height: 36px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid #cfe0d3;
+      border-radius: 50%;
+      background: var(--white);
+      color: var(--green-800);
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .ask-mute-reply[aria-pressed="true"] {
+      background: #fde7e3;
+      border-color: #e8b9b2;
+      color: #9b2f20;
+    }
+    @keyframes askSpeakPulse {
+      from { opacity: .35; transform: scaleY(.55); }
+      to { opacity: 1; transform: scaleY(1.25); }
+    }
+    .ask-typing {
+      min-width: 68px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .ask-typing span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-700);
+      animation: askTyping 1s infinite ease-in-out;
+    }
+    .ask-typing span:nth-child(2) { animation-delay: .15s; }
+    .ask-typing span:nth-child(3) { animation-delay: .3s; }
+    @keyframes askTyping {
+      0%, 60%, 100% { transform: translateY(0); opacity: .45; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+    .ask-composer-wrap {
+      position: sticky;
+      bottom: 0;
+      z-index: 4;
+      background: linear-gradient(180deg, rgba(245,249,246,0), #f5f9f6 25%);
+      padding-top: 14px;
+    }
+    .ask-composer {
+      position: relative;
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) 48px 84px;
+      align-items: center;
+      gap: 7px;
+      min-height: 68px;
+      padding: 8px;
+      border: 1px solid #cfe0d3;
+      border-radius: 34px;
+      background: var(--white);
+      box-shadow: 0 12px 35px rgba(27,67,48,.12);
+    }
+    .ask-plus,
+    .ask-mic {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 50%;
+      background: #edf5ef;
+      color: var(--green-800);
+      cursor: pointer;
+      font-size: 23px;
+    }
+    .ask-plus { font-size: 28px; }
+    .ask-mic.listening {
+      background: #c83d32;
+      color: #fff;
+      animation: askMicPulse 1.25s infinite;
+    }
+    @keyframes askMicPulse {
+      0% { box-shadow: 0 0 0 0 rgba(200,61,50,.42); }
+      70% { box-shadow: 0 0 0 11px rgba(200,61,50,0); }
+      100% { box-shadow: 0 0 0 0 rgba(200,61,50,0); }
+    }
+    .ask-listening-panel {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: calc(100% + 10px);
+      min-height: 94px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      border: 1px solid #d5e3d8;
+      border-radius: 18px;
+      background: rgba(255,255,255,.98);
+      box-shadow: 0 16px 40px rgba(27,67,48,.16);
+    }
+    .ask-listening-panel[hidden] { display: none; }
+    .ask-listening-copy {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--green-800);
+      font-weight: 800;
+    }
+    .ask-wave-bars {
+      height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .ask-wave-bars span {
+      width: 5px;
+      height: 8px;
+      border-radius: 999px;
+      background: #c83d32;
+      transform-origin: center;
+      transition: height .08s linear;
+    }
+    .ask-listening-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .ask-listening-actions button {
+      min-height: 40px;
+      border: 1px solid #cfe0d3;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--green-800);
+      padding: 0 13px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .ask-composer input {
+      width: 100%;
+      height: 48px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+    }
+    .ask-send {
+      height: 48px;
+      border: 0;
+      border-radius: 24px;
+      background: var(--green-800);
+      color: var(--white);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ask-menu {
+      position: absolute;
+      left: 8px;
+      bottom: calc(100% + 10px);
+      width: 210px;
+      padding: 8px;
+      border: 1px solid #d5e3d8;
+      border-radius: 16px;
+      background: var(--white);
+      box-shadow: 0 16px 40px rgba(27,67,48,.16);
+    }
+    .ask-menu[hidden] { display: none; }
+    .ask-menu button {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--green-800);
+      text-align: left;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .ask-menu button:hover,
+    .ask-menu button:focus-visible { background: #edf5ef; }
+    .ask-preview {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .ask-preview.visible { display: flex; }
+    .ask-preview img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    .ask-preview-remove {
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 50%;
+      background: #edf5ef;
+      color: var(--green-800);
+      cursor: pointer;
+    }
 
     .weather-hero {
       display: grid;
@@ -525,8 +881,10 @@
     .capture-preview-actions {
       display: flex;
       justify-content: flex-end;
+      gap: 10px;
       margin-top: 12px;
     }
+    .capture-preview-actions[hidden] { display: none; }
     .preview {
       display: none;
       max-width: 100%;
@@ -536,6 +894,420 @@
       box-shadow: var(--shadow);
     }
     .preview.visible { display: block; }
+    .disease-chat-shell {
+      position: relative;
+      min-height: 620px;
+      background: transparent;
+    }
+    .disease-chat-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .disease-chat-heading .eyebrow { margin: 0 0 4px; }
+    .disease-chat-heading h2 { margin: 0; }
+    .disease-chat-window {
+      min-height: 440px;
+      max-height: calc(100vh - 330px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 22px 6px 150px;
+      scrollbar-width: thin;
+    }
+    .disease-greeting {
+      margin: auto 0;
+      align-self: center;
+      max-width: 680px;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .disease-greeting-icon {
+      display: grid;
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      place-items: center;
+      border-radius: 22px;
+      background: #edf5ef;
+      font-size: 38px;
+    }
+    .disease-greeting h3 {
+      margin: 0 0 20px;
+      color: var(--green-800);
+      font-size: clamp(24px, 3vw, 36px);
+      line-height: 1.25;
+    }
+    .disease-example-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
+    .disease-example {
+      border: 1px solid #d2e1d5;
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--green-800);
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .disease-bubble {
+      max-width: min(78%, 760px);
+      padding: 13px 16px;
+      border-radius: 18px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .disease-bubble.farmer {
+      align-self: flex-end;
+      background: var(--green-800);
+      color: var(--white);
+      border-bottom-right-radius: 5px;
+    }
+    .disease-bubble.assistant {
+      align-self: flex-start;
+      background: #f3f8f4;
+      border: 1px solid #edf3ee;
+      color: var(--ink);
+      border-bottom-left-radius: 5px;
+    }
+    .typing-bubble {
+      width: fit-content;
+      min-width: 64px;
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .typing-bubble span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-700);
+      animation: diseaseTyping 1s infinite ease-in-out;
+    }
+    .typing-bubble span:nth-child(2) { animation-delay: .15s; }
+    .typing-bubble span:nth-child(3) { animation-delay: .3s; }
+    @keyframes diseaseTyping {
+      0%, 60%, 100% { transform: translateY(0); opacity: .45; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+    .disease-composer-wrap {
+      position: sticky;
+      bottom: 0;
+      z-index: 4;
+      background: linear-gradient(180deg, rgba(248,250,247,0), var(--paper) 24%);
+      padding: 18px 0 4px;
+    }
+    .disease-composer {
+      position: relative;
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 68px;
+      padding: 8px;
+      border: 1px solid #cfe0d3;
+      border-radius: 34px;
+      background: var(--white);
+      box-shadow: 0 12px 35px rgba(27, 67, 48, .12);
+    }
+    .disease-plus {
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 50%;
+      background: #edf5ef;
+      color: var(--green-800);
+      font-size: 28px;
+      line-height: 1;
+    }
+    .disease-q-wrap {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .disease-q-wrap input {
+      width: 100%;
+      height: 48px;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+    }
+    .disease-input-preview {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .disease-input-preview.visible { display: flex; }
+    .disease-input-preview img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    .disease-input-preview button {
+      width: 24px;
+      height: 24px;
+      border: 0;
+      border-radius: 50%;
+      background: #eef3ef;
+      color: var(--green-800);
+      cursor: pointer;
+    }
+    .farm-map-layout {
+      display: grid;
+      grid-template-columns: minmax(420px, 1fr) 380px;
+      gap: 22px;
+      align-items: start;
+    }
+    .farm-map-card {
+      min-height: 620px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .farm-map-card .india-map-base {
+      position: absolute;
+      inset: 10px;
+      width: calc(100% - 20px);
+      height: calc(100% - 20px);
+      object-fit: contain;
+      border-radius: 14px;
+      filter: drop-shadow(0 10px 18px rgba(27,67,48,.10));
+      pointer-events: none;
+    }
+    .farm-map-card svg {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-height: 620px;
+      opacity: .96;
+    }
+    .farm-map-card path {
+      fill: transparent;
+      stroke: transparent;
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+      cursor: pointer;
+      transition: fill .12s ease, opacity .12s ease;
+      outline: none;
+    }
+    .farm-map-card path.map-hover,
+    .farm-map-card path:hover,
+    .farm-map-card path:focus,
+    .farm-map-card path.locked,
+    .farm-map-card path.active {
+      fill: rgba(255, 255, 255, .34);
+      filter: brightness(1.2) saturate(1.35);
+      stroke: #174f3a;
+      stroke-width: 3;
+    }
+    .farm-map-card path:hover,
+    .farm-map-card path:focus,
+    .farm-map-card path.locked,
+    .farm-map-card path.active {
+      opacity: 1;
+    }
+    .farm-map-card path:focus-visible {
+      stroke: var(--gold);
+      stroke-width: 3;
+    }
+    .farm-map-panel {
+      position: sticky;
+      top: 110px;
+      min-height: 620px;
+      max-height: calc(100vh - 130px);
+      overflow-y: auto;
+      padding: 22px;
+      border: 1px solid #d7e5db;
+      border-radius: 18px;
+      background: var(--white);
+    }
+    .farm-map-panel.empty {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+    }
+    .farm-map-panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .farm-map-panel-header h3 {
+      margin: 0;
+      color: var(--green-800);
+      font-size: 25px;
+    }
+    .farm-map-close {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #d7e5db;
+      border-radius: 50%;
+      background: #f3f8f4;
+      color: var(--green-800);
+      cursor: pointer;
+      font-size: 20px;
+    }
+    .farm-detail-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .farm-detail {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f3f8f4;
+    }
+    .farm-detail strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--green-800);
+    }
+    .farm-map-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .farm-map-actions button,
+    .farm-map-actions a {
+      min-height: 44px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid #cfe0d3;
+      border-radius: 11px;
+      background: var(--white);
+      color: var(--green-800);
+      text-decoration: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .farm-map-source {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .farm-map-source a { color: var(--green-800); }
+    .farm-map-select-wrap {
+      display: block;
+      margin-bottom: 14px;
+    }
+    .farm-map-select-wrap select {
+      max-width: 420px;
+      margin-top: 8px;
+    }
+    .farm-map-label {
+      fill: #174f3a;
+      stroke: rgba(255,255,255,.78);
+      stroke-width: 2.4px;
+      paint-order: stroke fill;
+      font-family: Arial, sans-serif;
+      font-size: 8px;
+      font-weight: 800;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+    .farm-map-label.large { font-size: 9px; }
+    .farm-map-label.small { font-size: 6.5px; }
+    .farm-map-hover-label {
+      fill: #174f3a;
+      stroke: #ffffff;
+      stroke-width: 3px;
+      paint-order: stroke fill;
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 900;
+      text-anchor: middle;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .12s ease;
+    }
+    .disease-send {
+      height: 48px;
+      border: 0;
+      border-radius: 24px;
+      padding: 0 20px;
+      background: var(--green-800);
+      color: var(--white);
+      font-weight: 800;
+    }
+    .disease-menu {
+      position: absolute;
+      left: 8px;
+      bottom: calc(100% + 10px);
+      width: 210px;
+      padding: 8px;
+      border: 1px solid #d5e3d8;
+      border-radius: 16px;
+      background: var(--white);
+      box-shadow: 0 16px 40px rgba(27, 67, 48, .16);
+    }
+    .disease-menu[hidden] { display: none; }
+    .disease-menu button {
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--green-800);
+      text-align: left;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .disease-menu button:hover,
+    .disease-menu button:focus-visible { background: #edf5ef; }
+    .disease-chat-window {
+      min-height: 180px;
+      max-height: 360px;
+      overflow-y: auto;
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px solid #d7e5db;
+      border-radius: 16px;
+      background: #f3f8f4;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .disease-chat-empty {
+      margin: auto;
+      max-width: 440px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .disease-chat-empty strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--green-800);
+    }
+    .disease-chat-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .disease-chat-actions button,
+    .disease-chat-actions label {
+      min-height: 46px;
+      display: inline-grid;
+      place-items: center;
+      text-align: center;
+    }
 
     .form-grid {
       display: grid;
@@ -881,7 +1653,7 @@
       .forecast-grid { grid-template-columns: repeat(2, 1fr); }
       .form-grid { grid-template-columns: repeat(2, 1fr); }
       .weather-hero { grid-template-columns: 1fr; }
-      .tabs { grid-template-columns: repeat(10, minmax(84px, 1fr)); overflow-x: auto; }
+      .tabs { grid-template-columns: repeat(11, minmax(84px, 1fr)); overflow-x: auto; }
     }
     @media (max-width: 650px) {
       body { font-size: 17px; }
@@ -890,7 +1662,7 @@
       .language-inner { width: calc(100% - 28px); flex-direction: column; align-items: stretch; padding: 13px 0; }
       .language-inner select { width: calc(100% - 88px); }
       .tabs {
-        grid-template-columns: repeat(10, minmax(84px, 1fr));
+        grid-template-columns: repeat(11, minmax(84px, 1fr));
         overflow-x: auto;
         width: 100%;
         padding: 10px 14px;
@@ -908,6 +1680,44 @@
       .leaf-actions { flex-direction: column; }
       .leaf-actions label,
       .leaf-actions button { width: 100%; }
+      .disease-chat-actions { grid-template-columns: 1fr 1fr; }
+      .disease-chat-shell { min-height: 560px; }
+      .disease-chat-heading h2 { font-size: 26px; }
+      .disease-chat-window { min-height: 390px; max-height: calc(100vh - 300px); padding-inline: 0; }
+      .disease-greeting { padding: 28px 4px; }
+      .disease-greeting h3 { font-size: 26px; }
+      .disease-example-list { flex-direction: column; }
+      .disease-example { width: 100%; border-radius: 14px; }
+      .disease-bubble { max-width: 92%; }
+      .disease-composer { grid-template-columns: 44px minmax(0, 1fr) 68px; border-radius: 26px; }
+      .disease-plus { width: 44px; height: 44px; }
+      .disease-send { width: 68px; padding: 0 10px; }
+      .disease-input-preview img { width: 38px; height: 38px; }
+      .ask-chat-card { min-height: 560px; }
+      .ask-chat-window { min-height: 390px; max-height: calc(100vh - 300px); padding-inline: 0; }
+      .ask-greeting { padding: 22px 4px; }
+      .ask-greeting h3 { font-size: 26px; }
+      .ask-example-list { flex-direction: column; }
+      .ask-example { width: 100%; border-radius: 14px; }
+      .ask-message-row { max-width: 94%; }
+      .ask-avatar { width: 34px; height: 34px; flex-basis: 34px; }
+      .ask-composer { grid-template-columns: 44px minmax(0, 1fr) 44px 68px; min-height: 62px; border-radius: 26px; }
+      .ask-plus, .ask-mic { width: 44px; height: 44px; }
+      .ask-send { width: 68px; }
+      .ask-preview img { width: 38px; height: 38px; }
+      .ask-listening-panel {
+        left: 0;
+        right: 0;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        text-align: left;
+      }
+      .ask-listening-actions { justify-content: flex-end; }
+      .farm-map-layout { grid-template-columns: 1fr; }
+      .farm-map-select-wrap { display: block; }
+      .farm-map-card { min-height: 430px; }
+      .farm-map-card svg { max-height: 430px; }
+      .farm-map-panel { position: static; min-height: 0; max-height: none; }
       .forecast-grid, .crop-grid, .scheme-grid, .form-grid,
       .fertilizer-summary, .fertilizer-schedule,
       .fertilizer-result-layout, .irrigation-stage, .mandi-grid,
@@ -958,6 +1768,7 @@
       <button class="tab" type="button" data-panel="ask" aria-selected="true"><span class="tab-icon">💬</span> Ask</button>
       <button class="tab" type="button" data-panel="weather" aria-selected="false"><span class="tab-icon">🌦️</span> Weather</button>
       <button class="tab" type="button" data-panel="leaf" aria-selected="false"><span class="tab-icon">🍃</span> Disease Detector</button>
+      <button class="tab" type="button" data-panel="farm-map" aria-selected="false"><span class="tab-icon">🗺️</span> Farm Map</button>
       <button class="tab" type="button" data-panel="crops" aria-selected="false"><span class="tab-icon">🌾</span> Crop choice</button>
       <button class="tab" type="button" data-panel="guide" aria-selected="false"><span class="tab-icon">📖</span> Crop guide</button>
       <button class="tab" type="button" data-panel="schemes" aria-selected="false"><span class="tab-icon">🏛️</span> Government schemes</button>
@@ -973,24 +1784,68 @@
       <div class="section-heading">
         <div><p class="eyebrow">Farm question</p><h2 id="ask-title">Ask Krishi Sathi</h2><p>Get clear, simple answers in your selected language.</p></div>
       </div>
-      <div class="chat-card card card-pad">
-        <div>
-          <div class="chat-window" id="chat" aria-live="polite">
-            <div class="empty-state"><strong>Namaste! 👋</strong>Ask about crops, irrigation, pests, soil or harvest.</div>
+      <div class="ask-chat-card card card-pad">
+        <div class="ask-chat-toolbar">
+          <button class="ask-new-chat-button" id="ask-new-chat" type="button">New chat</button>
+        </div>
+        <div class="camera-panel" id="ask-camera-panel" hidden>
+          <div class="camera-section-heading">
+            <h3 id="ask-camera-title">Capture photo</h3>
+            <span class="live-indicator" id="ask-camera-live" hidden>LIVE</span>
           </div>
-          <div class="input-row" style="margin-top:16px">
-            <input class="field" id="q" placeholder="When should I water wheat?" autocomplete="off">
-            <button class="primary" id="ask-button" type="button">Ask</button>
-            <button class="icon-button" id="listen-button" type="button" title="Speak your question" aria-label="Speak your question">🎤</button>
-            <button class="icon-button" id="speak-button" type="button" title="Read the answer aloud" aria-label="Read the answer aloud">🔊</button>
+          <video class="camera-preview" id="ask-live-video" autoplay playsinline muted></video>
+          <canvas id="ask-camera-canvas" hidden></canvas>
+          <div class="input-row" style="margin-top:14px">
+            <button class="primary" id="ask-camera-action" type="button">Capture</button>
+            <button class="secondary" id="ask-camera-close" type="button">Close camera</button>
           </div>
+        </div>
+        <div class="ask-chat-window" id="chat" aria-live="polite">
+          <div class="ask-greeting" id="ask-greeting">
+            <div class="ask-greeting-icon">🌱</div>
+            <h3>Namaste! How can I help with your farm today?</h3>
+            <div class="ask-example-list">
+              <button class="ask-example" type="button">When should I irrigate wheat?</button>
+              <button class="ask-example" type="button">How do I control crop pests?</button>
+              <button class="ask-example" type="button">Which crop suits my soil?</button>
+            </div>
+          </div>
+        </div>
+        <div class="ask-composer-wrap">
+          <div class="ask-composer">
+            <div class="ask-listening-panel" id="ask-listening-panel" hidden>
+              <div class="ask-listening-copy">
+                <div class="ask-wave-bars" id="ask-wave-bars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <span>Listening...</span>
+              </div>
+              <div class="ask-listening-actions">
+                <button type="button" id="ask-stop-listening">Stop</button>
+                <button type="button" id="ask-cancel-listening">Cancel</button>
+              </div>
+            </div>
+            <button class="ask-plus" id="ask-plus" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Add attachment">+</button>
+            <div class="ask-menu" id="ask-menu" role="menu" hidden>
+              <button type="button" role="menuitem" id="ask-capture-photo"><span>📷</span> Capture photo</button>
+              <button type="button" role="menuitem" id="ask-upload-photo"><span>🖼️</span> Upload photo</button>
+              <button type="button" role="menuitem" id="ask-take-video"><span>🎥</span> Take video</button>
+              <button type="button" role="menuitem" id="ask-upload-video"><span>📹</span> Upload video</button>
+            </div>
+            <div class="ask-text-wrap" style="display:flex;align-items:center;gap:7px;min-width:0">
+              <div class="ask-preview" id="ask-preview" hidden>
+                <img id="ask-preview-image" alt="Selected farming attachment">
+                <button class="ask-preview-remove" id="ask-preview-remove" type="button" aria-label="Remove attachment">×</button>
+              </div>
+              <input id="q" placeholder="Ask about crops, soil, weather or pests..." autocomplete="off">
+            </div>
+            <button class="ask-mic" id="listen-button" type="button" title="Speak your question" aria-label="Speak your question">🎤</button>
+            <button class="ask-send" id="ask-button" type="button">Send</button>
+          </div>
+          <input type="file" id="ask-photo" accept="image/*" hidden>
+          <input type="file" id="ask-video" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/mpeg" hidden>
           <div class="status" id="ask-status" aria-live="polite"></div>
         </div>
-        <aside class="chat-side">
-          <h3>Ask clearly</h3>
-          <p>For a better answer, include:</p>
-          <ul><li>Crop name</li><li>Problem or symptom</li><li>Field or weather condition</li></ul>
-        </aside>
       </div>
     </section>
 
@@ -1010,25 +1865,13 @@
     </section>
 
     <section class="panel" id="leaf" aria-labelledby="leaf-title">
-      <div class="section-heading">
-        <div><p class="eyebrow">Disease Detector</p><h2 id="leaf-title">Detect crop diseases</h2><p>Use a clear photo, a live scan, or a short video.</p></div>
-      </div>
-      <div class="card card-pad">
-        <div class="drop-zone" id="drop-zone">
-          <div>
-            <span style="font-size:58px">🍃</span>
-            <h3>Check a leaf photo or video</h3>
-            <p>Photo: under 8 MB<br>Video: common formats, up to 30 seconds</p>
-            <div class="leaf-actions">
-              <label for="photo">Upload photo</label>
-              <button class="secondary" id="open-camera" type="button">Open camera</button>
-              <label for="video-upload">Upload video</label>
-              <button class="secondary" id="record-video" type="button">Record video</button>
-            </div>
-            <input type="file" id="photo" accept="image/*">
-            <input type="file" id="video-upload" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/mpeg">
-          </div>
+      <div class="disease-chat-shell">
+        <div class="disease-chat-heading">
+          <div><p class="eyebrow">Disease Detector</p><h2 id="leaf-title">Crop health assistant</h2></div>
+          <button class="secondary" id="disease-new-chat" type="button">New chat</button>
         </div>
+        <input type="file" id="photo" accept="image/*" hidden>
+        <input type="file" id="video-upload" accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/mpeg" hidden>
         <div class="camera-panel" id="camera-panel" hidden>
           <div class="camera-section-heading">
             <h3>Live video</h3>
@@ -1060,16 +1903,60 @@
           </div>
           <p class="camera-hint" id="video-hint">Keep the leaf in frame and move slowly in good light.</p>
         </div>
-        <img class="preview" id="preview" alt="Selected leaf preview">
-        <div class="frame-gallery" id="frame-gallery" aria-label="Frames used for analysis"></div>
+        <div class="disease-chat-window" id="disease-chat" aria-live="polite">
+          <div class="disease-greeting" id="disease-greeting">
+            <div class="disease-greeting-icon">🍃</div>
+            <h3>Hello Farmer, how can I help your crop today?</h3>
+            <div class="disease-example-list">
+              <button class="disease-example" type="button">Why are my leaves turning yellow?</button>
+              <button class="disease-example" type="button">How do I prevent leaf blight?</button>
+              <button class="disease-example" type="button">What pest is damaging my crop?</button>
+            </div>
+          </div>
+        </div>
+        <div class="disease-composer-wrap">
+          <div class="disease-composer">
+            <button class="disease-plus" id="disease-plus" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Add attachment">+</button>
+            <div class="disease-menu" id="disease-menu" role="menu" hidden>
+              <button type="button" role="menuitem" id="menu-capture-photo"><span>📷</span> Capture photo</button>
+              <button type="button" role="menuitem" id="menu-upload-photo"><span>🖼️</span> Upload photo</button>
+              <button type="button" role="menuitem" id="menu-take-video"><span>🎥</span> Take video</button>
+              <button type="button" role="menuitem" id="menu-upload-video"><span>📹</span> Upload video</button>
+            </div>
+            <div class="disease-q-wrap">
+              <div class="disease-input-preview" id="disease-input-preview" hidden>
+                <img id="disease-input-preview-image" alt="Selected disease attachment">
+                <button id="disease-remove" type="button" aria-label="Remove attachment">×</button>
+              </div>
+              <input id="disease-q" placeholder="Ask about crop diseases or pests..." autocomplete="off">
+            </div>
+            <button class="disease-send" id="disease-chat-button" type="button">Send</button>
+          </div>
+          <div class="status" id="leaf-status" aria-live="polite"></div>
+        </div>
+        <div class="frame-gallery" id="frame-gallery" aria-label="Frames used for analysis" hidden></div>
+        <img class="preview" id="preview" alt="Selected leaf preview" hidden>
         <div class="capture-preview-actions" id="retake-actions" hidden>
-          <button class="secondary" id="retake-capture" type="button">Retake</button>
+          <button class="secondary" id="retake-capture" type="button" hidden>Retake</button>
         </div>
-        <div class="input-row" style="margin-top:18px">
-          <button class="primary" id="leaf-button" type="button">Detect disease</button>
+      </div>
+    </section>
+
+    <section class="panel" id="farm-map" aria-labelledby="farm-map-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Farm Map</p><h2 id="farm-map-title">Explore Indian agriculture</h2><p>Hover, tap or use the keyboard to view state farming details.</p></div>
+      </div>
+      <div class="farm-map-select-wrap" id="farm-map-select-wrap">
+        <label for="farm-map-select"><strong>Select a state or union territory</strong></label>
+        <select class="field" id="farm-map-select"></select>
+      </div>
+      <div class="farm-map-layout">
+        <div class="card card-pad farm-map-card" id="farm-map-card" aria-label="Interactive map of India">
+          <div class="status" id="farm-map-status" aria-live="polite">Loading the India map...</div>
         </div>
-        <div class="status" id="leaf-status" aria-live="polite"></div>
-        <div class="guide-content" id="leaf-output"></div>
+        <aside class="farm-map-panel empty" id="farm-map-panel" aria-live="polite">
+          <div>Hover over or select a state to see farming details.</div>
+        </aside>
       </div>
     </section>
 
@@ -1304,6 +2191,26 @@
       const lang = () => $('lang').value.split('|');
       let history = [];
       let lastAnswer = '';
+      let askMediaFile = null;
+      let askMediaFrames = [];
+      let askMediaPreviewUrl = null;
+      let askMuted = localStorage.getItem('krishisathi-ask-muted') === 'true';
+      let askSpeakingButton = null;
+      let askCameraStream = null;
+      let askRecorder = null;
+      let askRecordingChunks = [];
+      let askRecordingTimer = null;
+      let askRecognition = null;
+      let askAudioContext = null;
+      let askAudioStream = null;
+      let askAnalyser = null;
+      let askVolumeFrame = null;
+      let askListening = false;
+      let askListenOriginalText = '';
+      let askListenFinalText = '';
+      let askAudioElement = null;
+      let askSynthesisUtterance = null;
+      const askAudioCache = new Map();
 
       const nearbyCopy = {
         English: {
@@ -1699,6 +2606,15 @@
         fillMandiSelect('mandi-state', mandiText(6), data.states);
         fillMandiSelect('mandi-district', mandiText(7), []);
         fillMandiSelect('mandi-commodity', mandiText(8), []);
+        if (pendingMandiState) {
+          const pending = pendingMandiState;
+          pendingMandiState = null;
+          const matching = Array.from(stateSelect.options).find(option => option.value === pending);
+          if (matching) {
+            stateSelect.value = pending;
+            loadMandiDistricts();
+          }
+        }
         $('mandi-district').disabled = true;
         $('mandi-commodity').disabled = true;
         $('mandi-button').disabled = true;
@@ -1753,8 +2669,19 @@
         const state = $('mandi-state').value;
         const district = $('mandi-district').value;
         const commodity = $('mandi-commodity').value;
-        if (!state || !district || !commodity) {
-          setError('mandi-status', mandiText(17));
+        if (!state) {
+          setError('mandi-status', 'Select a state or union territory first.');
+          $('mandi-state').focus();
+          return;
+        }
+        if (!district) {
+          setError('mandi-status', 'Select a district first.');
+          $('mandi-district').focus();
+          return;
+        }
+        if (!commodity) {
+          setError('mandi-status', 'Select a commodity first.');
+          $('mandi-commodity').focus();
           return;
         }
         setLoading('mandi-status', true, mandiText(15));
@@ -1790,7 +2717,266 @@
         $('mandi-status').textContent = '';
       }
 
+      let farmMapLoaded = false;
+      let farmMapData = null;
+      let farmMapLockedName = null;
+      let farmMapHoverTimer = null;
+      let pendingMandiState = null;
+
+      function textValue(value) {
+        if (Array.isArray(value)) return value.length ? value.join(', ') : 'Not available';
+        return value && String(value).trim() ? String(value) : 'Not available';
+      }
+
+      async function weatherForPlace(place) {
+        await weather(`place=${encodeURIComponent(place)}`);
+      }
+
+      function createDetail(label, value) {
+        const detail = document.createElement('div');
+        detail.className = 'farm-detail';
+        const title = document.createElement('strong');
+        const icons = {
+          'Main kharif crops': '🌾',
+          'Main rabi crops': '🌾',
+          'Main zaid crops': '🌱',
+          'Major soil types': '🪨',
+          'Climate': '🌤️',
+          'Average annual rainfall': '🌧️',
+          'Main irrigation sources': '💧',
+          'Kisan Call Centre': '☎️',
+        };
+        title.textContent = `${icons[label] || '📍'} ${label}`;
+        const text = document.createElement('span');
+        text.textContent = textValue(value);
+        detail.append(title, text);
+        return detail;
+      }
+
+      function highlightMapState(name, locked = false) {
+        document.querySelectorAll('#farm-map-card path').forEach(path => {
+          path.classList.toggle('active', path.id === name);
+          path.classList.toggle('locked', locked && farmMapLockedName === path.id);
+        });
+      }
+
+      function closeFarmMapDetails() {
+        farmMapLockedName = null;
+        highlightMapState('');
+        const panel = $('farm-map-panel');
+        panel.className = 'farm-map-panel empty';
+        panel.replaceChildren();
+        const message = document.createElement('div');
+        message.textContent = 'Hover over or select a state to see farming details.';
+        panel.append(message);
+      }
+
+      function openFarmMapDetails(name, locked = false) {
+        if (!farmMapData) return;
+        const normalizedName = name === 'Jammu & Kashmir' ? 'Jammu and Kashmir' : name;
+        const state = farmMapData.states.find(item =>
+          item.name === normalizedName ||
+          (item.aliases || []).includes(name)
+        );
+        if (!state) return;
+        if (locked) farmMapLockedName = name;
+        clearTimeout(farmMapHoverTimer);
+        highlightMapState(name, locked);
+
+        const panel = $('farm-map-panel');
+        panel.className = 'farm-map-panel';
+        panel.replaceChildren();
+        const header = document.createElement('div');
+        header.className = 'farm-map-panel-header';
+        const heading = document.createElement('h3');
+        heading.textContent = state.name;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'farm-map-close';
+        close.setAttribute('aria-label', 'Close state details');
+        close.textContent = '×';
+        close.addEventListener('click', closeFarmMapDetails);
+        header.append(heading, close);
+
+        const grid = document.createElement('div');
+        grid.className = 'farm-detail-grid';
+        grid.append(
+          createDetail('Main kharif crops', state.kharif),
+          createDetail('Main rabi crops', state.rabi),
+          createDetail('Main zaid crops', state.zaid),
+          createDetail('Major soil types', state.soil),
+          createDetail('Climate', state.climate),
+          createDetail('Average annual rainfall', state.rainfall),
+          createDetail('Main irrigation sources', state.irrigation),
+        );
+        const callCentre = createDetail('Kisan Call Centre', '1800-180-1551');
+        grid.append(callCentre);
+        panel.append(header, grid);
+
+        const actions = document.createElement('div');
+        actions.className = 'farm-map-actions';
+        const weather = document.createElement('button');
+        weather.type = 'button';
+        weather.textContent = 'View weather';
+        weather.addEventListener('click', () => {
+          $('place').value = state.name;
+          showPanel('weather');
+          weatherForPlace(state.name);
+        });
+        const mandi = document.createElement('button');
+        mandi.type = 'button';
+        mandi.textContent = 'View mandi prices';
+        mandi.addEventListener('click', () => {
+          pendingMandiState = state.name;
+          showPanel('mandi');
+        });
+        const schemes = document.createElement('button');
+        schemes.type = 'button';
+        schemes.textContent = 'View government schemes';
+        schemes.addEventListener('click', () => {
+          const schemeSelect = $('scheme-state');
+          if (schemeSelect) schemeSelect.value = state.name;
+          showPanel('schemes');
+        });
+        const department = document.createElement('a');
+        department.href = state.department || '#';
+        department.target = '_blank';
+        department.rel = 'noopener noreferrer';
+        department.textContent = 'State agriculture department';
+        const kvk = document.createElement('a');
+        kvk.href = state.kvk || 'https://kvk.icar.gov.in';
+        kvk.target = '_blank';
+        kvk.rel = 'noopener noreferrer';
+        kvk.textContent = 'Krishi Vigyan Kendra';
+        actions.append(weather, mandi, schemes, department, kvk);
+        panel.append(actions);
+
+        const source = document.createElement('p');
+        source.className = 'farm-map-source';
+        source.append(document.createTextNode(`Data last verified: ${textValue(farmMapData.last_verified)}. `));
+        (state.sources || []).forEach((item, index) => {
+          if (index) source.append(document.createTextNode(' | '));
+          const link = document.createElement('a');
+          link.href = item.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = item.name;
+          source.append(link);
+        });
+        if (farmMapData.map_source) {
+          source.append(document.createTextNode(' | Map: '));
+          const mapLink = document.createElement('a');
+          mapLink.href = farmMapData.map_source_url || '#';
+          mapLink.target = '_blank';
+          mapLink.rel = 'noopener noreferrer';
+          mapLink.textContent = `${farmMapData.map_source} (${farmMapData.map_license})`;
+          source.append(mapLink);
+        }
+        panel.append(source);
+      }
+
+      async function loadFarmMap() {
+        if (farmMapLoaded) return;
+        try {
+          const [data, svgResponse] = await Promise.all([
+            api('/api/states', 'farm-map-status'),
+            fetch('/images/india-states.svg'),
+          ]);
+          if (!data) return;
+          if (!svgResponse.ok) throw new Error('The India map could not be loaded.');
+          const svgText = await svgResponse.text();
+          const parser = new DOMParser();
+          const svgDoc = parser.parseFromString(svgText, 'image/svg+xml');
+          const svg = svgDoc.documentElement;
+          if (svg.nodeName.toLowerCase() !== 'svg') throw new Error('The India map could not be loaded.');
+          svg.setAttribute('role', 'img');
+          svg.setAttribute('aria-label', 'Interactive map of Indian states and union territories');
+          const card = $('farm-map-card');
+          const baseImage = document.createElement('img');
+          baseImage.className = 'india-map-base';
+          baseImage.src = '/images/india-map.png';
+          baseImage.alt = 'India states map';
+          card.replaceChildren(baseImage, svg);
+          farmMapData = data;
+
+          const select = $('farm-map-select');
+          select.replaceChildren();
+          data.states.forEach(state => {
+            const option = document.createElement('option');
+            option.value = state.name;
+            option.textContent = state.name;
+            select.append(option);
+          });
+          select.addEventListener('change', () => openFarmMapDetails(select.value, true));
+
+          const panel = $('farm-map-panel');
+          panel.addEventListener('mouseenter', () => clearTimeout(farmMapHoverTimer));
+          panel.addEventListener('mouseleave', () => {
+            if (!farmMapLockedName) closeFarmMapDetails();
+          });
+
+          svg.querySelectorAll('path').forEach(path => {
+            const name = path.id;
+            if (!name) return;
+            path.style.fill = 'transparent';
+            path.style.stroke = 'transparent';
+            path.setAttribute('tabindex', '0');
+            path.setAttribute('role', 'button');
+            path.setAttribute('aria-label', name);
+            let hoverLabel = null;
+            try {
+              const bounds = path.getBBox();
+              if (bounds.width || bounds.height) {
+                hoverLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                hoverLabel.setAttribute('x', bounds.x + bounds.width / 2);
+                hoverLabel.setAttribute('y', bounds.y + bounds.height / 2);
+                hoverLabel.setAttribute('class', 'farm-map-hover-label');
+                hoverLabel.textContent = name;
+                hoverLabel.style.opacity = '0';
+                svg.querySelector('g').append(hoverLabel);
+              }
+            } catch (_) {}
+            path.addEventListener('mouseenter', () => {
+              path.classList.add('map-hover');
+              if (hoverLabel) hoverLabel.style.opacity = '1';
+              if (!farmMapLockedName) openFarmMapDetails(name);
+            });
+            path.addEventListener('mouseleave', () => {
+              path.classList.remove('map-hover');
+              if (hoverLabel) hoverLabel.style.opacity = '0';
+              if (!farmMapLockedName) {
+                clearTimeout(farmMapHoverTimer);
+                farmMapHoverTimer = setTimeout(closeFarmMapDetails, 220);
+              }
+            });
+            path.addEventListener('focus', () => {
+              path.classList.add('map-hover');
+              if (hoverLabel) hoverLabel.style.opacity = '1';
+            });
+            path.addEventListener('blur', () => {
+              path.classList.remove('map-hover');
+              if (hoverLabel) hoverLabel.style.opacity = '0';
+            });
+            path.addEventListener('click', () => openFarmMapDetails(name, true));
+            path.addEventListener('keydown', event => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openFarmMapDetails(name, true);
+              }
+            });
+
+          });
+          farmMapLoaded = true;
+        } catch (error) {
+          setError('farm-map-status', error.message || 'The Farm Map could not be loaded.');
+        }
+      }
+
       function showPanel(name) {
+        if (name !== 'ask') {
+          stopAskListening(true);
+          stopAskAudio(true);
+        }
         if (name !== 'leaf') {
           stopCamera(true);
           stopRecordedVideo(true);
@@ -1800,6 +2986,7 @@
         const panel = $(name);
         if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         if (name === 'mandi') loadMandiStates();
+        if (name === 'farm-map') loadFarmMap();
       }
 
       document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showPanel(t.dataset.panel)));
@@ -1845,66 +3032,652 @@
         }
       }
 
+      function escapeAskHtml(value) {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatAskInline(value) {
+        const escaped = escapeAskHtml(value);
+        return escaped.replace(/\*\*([^\*]+)\*\*/g, '<strong>$1</strong>');
+      }
+
+      function renderAskFormattedText(container, text) {
+        container.replaceChildren();
+        const lines = String(text || '').split(/\r?\n/);
+        let list = null;
+        let ordered = false;
+        lines.forEach(raw => {
+          const line = raw.trim();
+          if (!line) {
+            list = null;
+            return;
+          }
+          const numbered = line.match(/^(\d+)[.)]\s*(.+)$/);
+          const bullet = line.match(/^[-*•]\s*(.+)$/);
+          if (numbered || bullet) {
+            const shouldBeOrdered = Boolean(numbered);
+            if (!list || ordered !== shouldBeOrdered) {
+              list = document.createElement(shouldBeOrdered ? 'ol' : 'ul');
+              container.append(list);
+              ordered = shouldBeOrdered;
+            }
+            const item = document.createElement('li');
+            item.innerHTML = formatAskInline(numbered ? numbered[2] : bullet[1]);
+            list.append(item);
+          } else {
+            list = null;
+            const paragraph = document.createElement('p');
+            paragraph.innerHTML = formatAskInline(line);
+            container.append(paragraph);
+          }
+        });
+      }
+
       function addBubble(text, type) {
-        const bubble = document.createElement('div');
-        bubble.className = `bubble ${type}`;
-        bubble.textContent = text;
         const chat = $('chat');
-        const empty = chat.querySelector('.empty-state');
-        if (empty) empty.remove();
-        chat.append(bubble);
+        const greeting = chat.querySelector('.ask-greeting');
+        if (greeting) greeting.remove();
+        const row = document.createElement('div');
+        row.className = `ask-message-row ${type}`;
+        const avatar = document.createElement('div');
+        avatar.className = 'ask-avatar';
+        avatar.textContent = type === 'farmer' ? '👨‍🌾' : '🌱';
+        const content = document.createElement('div');
+        content.className = 'ask-message-content';
+        const bubble = document.createElement('div');
+        bubble.className = 'ask-bubble';
+        if (type === 'assistant') renderAskFormattedText(bubble, text);
+        else bubble.textContent = text;
+        content.append(bubble);
+        if (type === 'assistant') {
+          const controls = document.createElement('div');
+          controls.className = 'ask-reply-controls';
+          const listen = document.createElement('button');
+          listen.type = 'button';
+          listen.className = 'ask-listen-button';
+          listen.textContent = '🔊 Listen';
+          listen.addEventListener('click', () => speakText(text, listen));
+          const mute = document.createElement('button');
+          mute.type = 'button';
+          mute.className = 'ask-mute-reply';
+          mute.addEventListener('click', toggleAskMute);
+          controls.append(listen, mute);
+          content.append(controls);
+          syncOneAskMuteButton(mute);
+        }
+        row.append(avatar, content);
+        chat.append(row);
         chat.scrollTop = chat.scrollHeight;
+      }
+
+      function addAskTyping() {
+        const chat = $('chat');
+        const row = document.createElement('div');
+        row.id = 'ask-typing';
+        row.className = 'ask-message-row assistant';
+        const avatar = document.createElement('div');
+        avatar.className = 'ask-avatar';
+        avatar.textContent = '🌱';
+        const bubble = document.createElement('div');
+        bubble.className = 'ask-bubble ask-typing';
+        bubble.innerHTML = '<span></span><span></span><span></span>';
+        row.append(avatar, bubble);
+        chat.append(row);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      function removeAskTyping() {
+        const typing = $('ask-typing');
+        if (typing) typing.remove();
       }
 
       async function send() {
         const message = $('q').value.trim();
-        if (!message) {
-          setError('ask-status', 'Type a farming question first.');
+        if (!message && !askMediaFile && !askMediaFrames.length) {
+          setError('ask-status', 'Type a farming question or attach a photo or video.');
           $('q').focus();
           return;
         }
-        addBubble(message, 'farmer');
+        addBubble(message || 'Please analyze the attached farming media.', 'farmer');
         $('q').value = '';
         $('ask-button').disabled = true;
-        const data = await api('/api/chat', 'ask-status', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message, lang: lang()[0], history })
-        });
+        addAskTyping();
+        let data;
+        if (askMediaFile || askMediaFrames.length) {
+          const form = new FormData();
+          form.append('lang', lang()[0]);
+          form.append('message', message);
+          history.slice(-10).forEach(item => form.append('history', item));
+          if (askMediaFrames.length) {
+            askMediaFrames.forEach(frame => form.append('photos', frame.blob, frame.name));
+          } else {
+            form.append('photo', askMediaFile);
+          }
+          data = await api('/api/chat/media', 'ask-status', { method: 'POST', body: form });
+        } else {
+          data = await api('/api/chat', 'ask-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message, lang: lang()[0], history })
+          });
+        }
+        removeAskTyping();
         $('ask-button').disabled = false;
         if (data) {
           lastAnswer = data.answer;
           history.push(`Farmer: ${message}`, `Assistant: ${lastAnswer}`);
           history = history.slice(-12);
           addBubble(lastAnswer, 'assistant');
+          if (!askMuted) speakText(lastAnswer);
+        }
+        removeAskAttachment();
+      }
+
+      function updateAskVolumeBars() {
+        if (!askListening || !askAnalyser) return;
+        const data = new Uint8Array(askAnalyser.frequencyBinCount);
+        askAnalyser.getByteFrequencyData(data);
+        const average = data.reduce((sum, value) => sum + value, 0) / data.length;
+        const level = Math.min(1, average / 64);
+        document.querySelectorAll('#ask-wave-bars span').forEach((bar, index) => {
+          const offset = 0.55 + Math.abs(index - 3) * 0.11;
+          const height = 8 + level * 30 * (1 - offset * 0.22);
+          bar.style.height = `${Math.max(8, height)}px`;
+        });
+        askVolumeFrame = requestAnimationFrame(updateAskVolumeBars);
+      }
+
+      async function startAskVolumeMeter() {
+        try {
+          askAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          askAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+          await askAudioContext.resume();
+          const source = askAudioContext.createMediaStreamSource(askAudioStream);
+          askAnalyser = askAudioContext.createAnalyser();
+          askAnalyser.fftSize = 256;
+          askAnalyser.smoothingTimeConstant = .72;
+          source.connect(askAnalyser);
+          updateAskVolumeBars();
+        } catch (_) {
+          askAudioStream = null;
         }
       }
 
-      function listen() {
+      function releaseAskListeningMicrophone() {
+        if (askVolumeFrame) cancelAnimationFrame(askVolumeFrame);
+        askVolumeFrame = null;
+        if (askAudioStream) askAudioStream.getTracks().forEach(track => track.stop());
+        askAudioStream = null;
+        if (askAudioContext) askAudioContext.close().catch(() => {});
+        askAudioContext = null;
+        askAnalyser = null;
+        document.querySelectorAll('#ask-wave-bars span').forEach(bar => bar.style.height = '8px');
+      }
+
+      function stopAskListening(keepText = true) {
+        askListening = false;
+        if (askRecognition) {
+          askRecognition.onend = null;
+          askRecognition.stop();
+          askRecognition = null;
+        }
+        releaseAskListeningMicrophone();
+        $('ask-listening-panel').hidden = true;
+        $('listen-button').classList.remove('listening');
+        $('listen-button').setAttribute('aria-label', 'Speak your question');
+        if (!keepText) $('q').value = askListenOriginalText;
+      }
+
+      function cancelAskListening() {
+        stopAskListening(false);
+        setLoading('ask-status', false);
+      }
+
+      async function listen() {
         const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!Recognition) {
           setError('ask-status', 'Voice input is not supported in this browser. Try Chrome.');
           return;
         }
-        const recognition = new Recognition();
-        recognition.lang = lang()[1];
-        recognition.onresult = event => {
-          $('q').value = event.results[0][0].transcript;
-          send();
-        };
-        recognition.onerror = () => setError('ask-status', 'Could not hear you. Please try again.');
-        recognition.start();
-      }
-
-      function speak() {
-        if (!lastAnswer) {
-          setError('ask-status', 'Ask a question first, then use read aloud.');
+        stopAskAudio(true);
+        if (askListening) {
+          stopAskListening(true);
           return;
         }
-        const utterance = new SpeechSynthesisUtterance(lastAnswer);
-        utterance.lang = lang()[1];
+        if (!navigator.mediaDevices?.getUserMedia) {
+          setError('ask-status', 'Microphone input is not supported in this browser.');
+          return;
+        }
+        askListenOriginalText = $('q').value;
+        askListenFinalText = '';
+        askListening = true;
         speechSynthesis.cancel();
-        speechSynthesis.speak(utterance);
+        document.querySelectorAll('.ask-listen-button').forEach(item => item.textContent = '🔊 Listen');
+        $('ask-listening-panel').hidden = false;
+        $('listen-button').classList.add('listening');
+        $('listen-button').setAttribute('aria-label', 'Stop listening');
+        $('ask-status').classList.remove('error');
+        $('ask-status').textContent = '';
+
+        askRecognition = new Recognition();
+        askRecognition.lang = lang()[1];
+        askRecognition.continuous = true;
+        askRecognition.interimResults = true;
+        askRecognition.onresult = event => {
+          let finalText = '';
+          let interimText = '';
+          for (let index = event.resultIndex; index < event.results.length; index += 1) {
+            if (event.results[index].isFinal) finalText += event.results[index][0].transcript;
+            else interimText += event.results[index][0].transcript;
+          }
+          if (finalText) {
+            askListenFinalText = `${askListenFinalText}${askListenFinalText ? ' ' : ''}${finalText.trim()}`;
+          }
+          const spoken = [askListenOriginalText, askListenFinalText, interimText.trim()].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+          $('q').value = spoken;
+        };
+        askRecognition.onerror = event => {
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            setError('ask-status', 'Microphone permission was denied. Allow microphone access and try again.');
+          } else if (event.error === 'no-speech') {
+            setError('ask-status', 'No speech was heard. Please try again.');
+          } else if (event.error !== 'aborted') {
+            setError('ask-status', 'Voice input stopped unexpectedly. Please try again.');
+          }
+          stopAskListening(true);
+        };
+        askRecognition.onend = () => {
+          if (askListening) stopAskListening(true);
+        };
+        try {
+          await startAskVolumeMeter();
+          askRecognition.start();
+        } catch (_) {
+          setError('ask-status', 'Could not start voice input. Check microphone permission.');
+          stopAskListening(false);
+        }
+      }
+
+      function stopAskAudio(resetButtons = true) {
+        if (askAudioElement) {
+          askAudioElement.pause();
+          askAudioElement.removeAttribute('src');
+          askAudioElement.load();
+        }
+        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        askSynthesisUtterance = null;
+        if (resetButtons) {
+          document.querySelectorAll('.ask-listen-button').forEach(item => {
+            item.textContent = '🔊 Listen';
+            item.classList.remove('loading', 'speaking');
+          });
+        }
+        askSpeakingButton = null;
+      }
+
+      function spokenAskText(text) {
+        let value = String(text).replace(/<[^>]*>/g, ' ');
+        value = value.replace(/\*\*([^*]+)\*\*/g, '$1');
+        value = value.replace(/^\s*(?:[-*•]|\d+[.)])\s*/gm, '');
+        value = value.replace(/[*_#`]/g, '');
+        return value.replace(/\s+/g, ' ').trim();
+      }
+
+      function findFemaleBrowserVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = speechSynthesis.getVoices();
+        if (!voices.length) return null;
+        const languageCode = lang()[1].toLowerCase();
+        const languageMatches = voices.filter(voice =>
+          voice.lang && voice.lang.toLowerCase().split('-')[0] === languageCode.split('-')[0]
+        );
+        const indianMatches = languageMatches.filter(voice =>
+          /-in\b/i.test(voice.lang)
+        );
+        const candidates = indianMatches.length ? indianMatches : languageMatches;
+        const femaleNamePattern = /(female|woman|samantha|karen|victoria|susan|zira|jenny|aria|monica|paulina|helen|anna|amelie|amelia|veena|raveena|moira|filiz|tingting|xiaoxiao|linda|mary|kate|sara|sofia|isabella|heera|swara|kalpana|leena|priya|aarti|raveena)/i;
+        return candidates.find(voice => femaleNamePattern.test(voice.name))
+          || candidates[0]
+          || voices.find(voice => /-in\b/i.test(voice.lang))
+          || voices.find(voice => femaleNamePattern.test(voice.name))
+          || voices[0]
+          || null;
+      }
+
+      function fallbackAskBrowserSpeech(text, button = null) {
+        if (askMuted) return;
+        if (!('speechSynthesis' in window)) {
+          setError('ask-status', 'No suitable browser voice is available for this answer.');
+          if (button) {
+            button.textContent = '🔊 Listen';
+            button.classList.remove('loading', 'speaking');
+          }
+          return;
+        }
+        const voice = findFemaleBrowserVoice();
+        if (!voice) {
+          setError('ask-status', 'No browser voice is available. Gemini speech could not be used.');
+          if (button) {
+            button.textContent = '🔊 Listen';
+            button.classList.remove('loading', 'speaking');
+          }
+          return;
+        }
+        stopAskAudio(false);
+        askSynthesisUtterance = new SpeechSynthesisUtterance(spokenAskText(text));
+        askSynthesisUtterance.lang = voice.lang;
+        askSynthesisUtterance.voice = voice;
+        askSynthesisUtterance.rate = .9;
+        askSynthesisUtterance.pitch = 1.08;
+        askSpeakingButton = button;
+        if (button) {
+          button.textContent = 'Speaking';
+          button.classList.remove('loading');
+          button.classList.add('speaking');
+        }
+        askSynthesisUtterance.onend = () => {
+          if (button) {
+            button.textContent = '🔊 Listen';
+            button.classList.remove('loading', 'speaking');
+          }
+          askSpeakingButton = null;
+        };
+        askSynthesisUtterance.onerror = () => {
+          if (button) {
+            button.textContent = '🔊 Listen';
+            button.classList.remove('loading', 'speaking');
+          }
+          setError('ask-status', 'Browser speech stopped unexpectedly. Try Listen again.');
+          askSpeakingButton = null;
+        };
+        speechSynthesis.speak(askSynthesisUtterance);
+      }
+
+      async function speakText(text, button = null) {
+        if (askMuted) return;
+        if (askSpeakingButton === button && (askAudioElement?.paused === false || 'speechSynthesis' in window && speechSynthesis.speaking)) {
+          stopAskAudio(true);
+          return;
+        }
+        stopAskAudio(false);
+        if (button) {
+          button.textContent = 'Preparing';
+          button.classList.remove('speaking');
+          button.classList.add('loading');
+        }
+        const key = `${lang()[0]}|${spokenAskText(text)}`;
+        try {
+          let cached = askAudioCache.get(key);
+          if (!cached) {
+            const response = await fetch('/api/chat/speech', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: spokenAskText(text), lang: lang()[0] }),
+            });
+            if (!response.ok) throw new Error('Gemini speech unavailable');
+            const data = await response.json();
+            if (!data.audio_base64) throw new Error('Gemini returned no audio');
+            const bytes = Uint8Array.from(atob(data.audio_base64), char => char.charCodeAt(0));
+            const blob = new Blob([bytes], { type: data.mime_type || 'audio/wav' });
+            cached = { url: URL.createObjectURL(blob), mime: data.mime_type || 'audio/wav' };
+            askAudioCache.set(key, cached);
+          }
+          if (askMuted) {
+            stopAskAudio(true);
+            return;
+          }
+          if (!askAudioElement) askAudioElement = new Audio();
+          askSpeakingButton = button;
+          askAudioElement.src = cached.url;
+          askAudioElement.onplaying = () => {
+            if (button) {
+              button.textContent = 'Speaking';
+              button.classList.remove('loading');
+              button.classList.add('speaking');
+            }
+          };
+          askAudioElement.onended = () => {
+            if (button) {
+              button.textContent = '🔊 Listen';
+              button.classList.remove('loading', 'speaking');
+            }
+            askSpeakingButton = null;
+          };
+          askAudioElement.onerror = () => fallbackAskBrowserSpeech(text, button);
+          try {
+            await askAudioElement.play();
+          } catch (_) {
+            if (button) {
+              button.textContent = '🔊 Listen';
+              button.classList.remove('loading', 'speaking');
+            }
+            setError('ask-status', 'Tap Listen to play the reply when the browser blocks autoplay.');
+          }
+        } catch (_) {
+          fallbackAskBrowserSpeech(text, button);
+        }
+      }
+
+      function syncAskMuteButton() {
+        document.querySelectorAll('.ask-mute-reply').forEach(syncOneAskMuteButton);
+      }
+
+      function syncOneAskMuteButton(button) {
+        if (!button) return;
+        button.textContent = askMuted ? '🔇' : '🔊';
+        button.title = askMuted ? 'Unmute spoken replies' : 'Mute spoken replies';
+        button.setAttribute('aria-label', askMuted ? 'Unmute spoken replies' : 'Mute spoken replies');
+        button.setAttribute('aria-pressed', askMuted ? 'true' : 'false');
+      }
+
+      function toggleAskMute() {
+        askMuted = !askMuted;
+        localStorage.setItem('krishisathi-ask-muted', String(askMuted));
+        syncAskMuteButton();
+        if (askMuted) {
+          stopAskAudio(true);
+        }
+      }
+
+      function closeAskMenu() {
+        $('ask-menu').hidden = true;
+        $('ask-plus').setAttribute('aria-expanded', 'false');
+      }
+
+      function showAskPreview(sourceUrl) {
+        if (askMediaPreviewUrl) URL.revokeObjectURL(askMediaPreviewUrl);
+        askMediaPreviewUrl = sourceUrl;
+        $('ask-preview-image').src = sourceUrl;
+        $('ask-preview').hidden = false;
+        $('ask-preview').classList.add('visible');
+      }
+
+      function removeAskAttachment() {
+        askMediaFile = null;
+        askMediaFrames = [];
+        if (askMediaPreviewUrl) URL.revokeObjectURL(askMediaPreviewUrl);
+        askMediaPreviewUrl = null;
+        $('ask-preview').classList.remove('visible');
+        $('ask-preview').hidden = true;
+        $('ask-preview-image').removeAttribute('src');
+        $('ask-photo').value = '';
+        $('ask-video').value = '';
+      }
+
+      function newAskChat() {
+        history = [];
+        lastAnswer = '';
+        stopAskAudio(true);
+        removeAskAttachment();
+        closeAskMenu();
+        stopAskCamera();
+        removeAskTyping();
+        const chat = $('chat');
+        chat.replaceChildren();
+        const greeting = document.createElement('div');
+        greeting.id = 'ask-greeting';
+        greeting.className = 'ask-greeting';
+        const icon = document.createElement('div');
+        icon.className = 'ask-greeting-icon';
+        icon.textContent = '🌱';
+        const heading = document.createElement('h3');
+        heading.textContent = 'Namaste! How can I help with your farm today?';
+        const examples = document.createElement('div');
+        examples.className = 'ask-example-list';
+        ['When should I irrigate wheat?', 'How do I control crop pests?', 'Which crop suits my soil?'].forEach(text => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'ask-example';
+          button.textContent = text;
+          button.addEventListener('click', () => {
+            $('q').value = text;
+            send();
+          });
+          examples.append(button);
+        });
+        greeting.append(icon, heading, examples);
+        chat.append(greeting);
+        $('q').value = '';
+        $('ask-status').classList.remove('error');
+        $('ask-status').textContent = '';
+        $('q').focus();
+      }
+
+      async function selectAskPhoto(file) {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          setError('ask-status', 'Choose an image file.');
+          return;
+        }
+        if (file.size > 12_000_000) {
+          setError('ask-status', 'Choose an image under 12 MB. It will be compressed.');
+          return;
+        }
+        setLoading('ask-status', true, 'Compressing photo...');
+        try {
+          const compressed = await compressDiseasePhoto(file);
+          if (compressed.size > 4_000_000) throw new Error('Could not compress the photo under 4 MB.');
+          askMediaFrames = [];
+          askMediaFile = compressed;
+          showAskPreview(URL.createObjectURL(compressed));
+          setLoading('ask-status', false);
+        } catch (error) {
+          setError('ask-status', error.message || 'Could not prepare the photo.');
+        }
+      }
+
+      async function selectAskVideo(file) {
+        if (!file) return;
+        if (!supportedVideoFile(file)) {
+          setError('ask-status', 'Unsupported video format. Choose MP4, WebM, MOV, M4V or MPEG.');
+          return;
+        }
+        await processVideoBlob(file, 'ask-video');
+        askMediaFile = null;
+        askMediaFrames = videoFramesForAnalysis.map(frame => ({ ...frame }));
+        if (askMediaFrames.length) {
+          showAskPreview(URL.createObjectURL(askMediaFrames[0].blob));
+        }
+      }
+
+      function stopAskCamera() {
+        if (askRecordingTimer) clearInterval(askRecordingTimer);
+        askRecordingTimer = null;
+        if (askRecorder && askRecorder.state !== 'inactive') {
+          askRecorder.stop();
+        }
+        askRecorder = null;
+        if (askCameraStream) askCameraStream.getTracks().forEach(track => track.stop());
+        askCameraStream = null;
+        const video = $('ask-live-video');
+        video.srcObject = null;
+        $('ask-camera-panel').hidden = true;
+      }
+
+      async function openAskCamera(mode) {
+        closeAskMenu();
+        if (!navigator.mediaDevices?.getUserMedia) {
+          setError('ask-status', 'Camera is not supported here. Use an upload option.');
+          return;
+        }
+        try {
+          askCameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false,
+          });
+          const video = $('ask-live-video');
+          video.srcObject = askCameraStream;
+          await video.play();
+          $('ask-camera-panel').hidden = false;
+          $('ask-camera-title').textContent = mode === 'video' ? 'Record video' : 'Capture photo';
+          $('ask-camera-live').hidden = false;
+          $('ask-camera-action').textContent = mode === 'video' ? 'Start recording' : 'Capture';
+          $('ask-camera-action').dataset.mode = mode;
+        } catch (error) {
+          setError('ask-status', 'Could not open the camera. Check permission or use an upload option.');
+        }
+      }
+
+      async function captureAskPhoto() {
+        const video = $('ask-live-video');
+        if (!video.videoWidth || !video.videoHeight) {
+          setError('ask-status', 'Camera is not ready yet.');
+          return;
+        }
+        const canvas = $('ask-camera-canvas');
+        const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+        canvas.width = Math.round(video.videoWidth * scale);
+        canvas.height = Math.round(video.videoHeight * scale);
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        const blob = await canvasBlob(canvas, .72);
+        if (blob.size > 4_000_000) {
+          setError('ask-status', 'Could not keep the photo under 4 MB.');
+          stopAskCamera();
+          return;
+        }
+        askMediaFrames = [];
+        askMediaFile = new File([blob], 'ask-camera-photo.jpg', { type: 'image/jpeg' });
+        showAskPreview(URL.createObjectURL(blob));
+        stopAskCamera();
+        $('ask-status').classList.remove('error');
+        $('ask-status').textContent = 'Photo captured and camera turned off.';
+      }
+
+      function startAskVideoRecording() {
+        askRecordingChunks = [];
+        const mimeType = preferredRecorderMimeType();
+        askRecorder = new MediaRecorder(askCameraStream, mimeType ? { mimeType } : undefined);
+        askRecorder.addEventListener('dataavailable', event => {
+          if (event.data.size) askRecordingChunks.push(event.data);
+        });
+        askRecorder.addEventListener('stop', async () => {
+          stopAskCamera();
+          if (!askRecordingChunks.length) return;
+          const blob = new Blob(askRecordingChunks, { type: askRecorder?.mimeType || mimeType || 'video/webm' });
+          await processVideoBlob(blob, 'ask-recorded-video');
+          askMediaFile = null;
+          askMediaFrames = videoFramesForAnalysis.map(frame => ({ ...frame }));
+          if (askMediaFrames.length) showAskPreview(URL.createObjectURL(askMediaFrames[0].blob));
+        }, { once: true });
+        askRecorder.start(250);
+        $('ask-camera-action').textContent = 'Stop recording';
+        $('ask-camera-action').dataset.mode = 'stop-video';
+        let seconds = 0;
+        askRecordingTimer = setInterval(() => {
+          seconds += 1;
+          if (seconds >= 10) stopAskRecordedVideo();
+        }, 1000);
+      }
+
+      function stopAskRecordedVideo() {
+        if (askRecorder && askRecorder.state !== 'inactive') askRecorder.stop();
+        if (askRecordingTimer) clearInterval(askRecordingTimer);
+        askRecordingTimer = null;
       }
 
       function weatherIcon(code) {
@@ -2029,6 +3802,7 @@
       let videoObjectUrl = null;
       let suppressRecordingStop = false;
       let retakeMode = null;
+      let diseaseHistory = [];
 
       function stopCamera(quiet = false) {
         if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
@@ -2036,7 +3810,6 @@
         const video = $('camera-video');
         video.srcObject = null;
         $('camera-panel').hidden = true;
-        $('open-camera').disabled = false;
         if (!quiet) setLoading('leaf-status', false);
       }
 
@@ -2067,7 +3840,6 @@
         $('stop-recording').hidden = true;
         $('cancel-recording').hidden = true;
         $('close-recording').hidden = true;
-        $('record-video').disabled = false;
         if (!quiet) setLoading('leaf-status', false);
       }
 
@@ -2079,7 +3851,6 @@
         stopRecordedVideo(true);
         $('video-panel').hidden = true;
         $('retake-actions').hidden = true;
-        $('open-camera').disabled = true;
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
             video: {
@@ -2097,7 +3868,6 @@
           $('leaf-status').classList.remove('error');
           $('leaf-status').textContent = 'Camera ready. Hold one leaf steady in good light.';
         } catch (error) {
-          $('open-camera').disabled = false;
           if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
             setError('leaf-status', 'Camera permission denied. Allow camera access or use Choose photo.');
           } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
@@ -2180,8 +3950,12 @@
           });
           $('preview').classList.remove('visible');
           $('retake-actions').hidden = false;
+          $('retake-capture').hidden = false;
+          $('disease-input-preview').hidden = false;
+          $('disease-input-preview').classList.add('visible');
+          $('disease-input-preview-image').src = URL.createObjectURL(frames[0]);
           $('leaf-status').classList.remove('error');
-          $('leaf-status').textContent = '3 frames captured. Camera turned off. Click Detect disease to analyze.';
+          $('leaf-status').textContent = '3 frames captured. Camera turned off. Send a question or analyze this attachment.';
         } catch (error) {
           stopCamera(true);
           setError('leaf-status', error.message || 'Could not scan the leaf. Please try again.');
@@ -2232,7 +4006,6 @@
           $('retake-actions').hidden = true;
           retakeMode = 'video';
           $('video-hint').textContent = 'Hold one leaf in frame. Recording stops automatically after 10 seconds.';
-          $('record-video').disabled = true;
 
           const mimeType = preferredRecorderMimeType();
           mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
@@ -2276,7 +4049,6 @@
         } catch (error) {
           stopRecordedVideo(true);
           releaseRecordedVideoStream();
-          $('record-video').disabled = false;
           if (error.name === 'NotAllowedError' || error.name === 'SecurityError') {
             setError('leaf-status', 'Camera permission denied. Allow camera access or upload a video.');
           } else if (error.name === 'NotFoundError' || error.name === 'DevicesNotFoundError') {
@@ -2393,7 +4165,8 @@
         $('cancel-recording').hidden = true;
         $('close-recording').hidden = true;
         $('video-hint').textContent = 'Extracting clear frames locally. The video is not uploaded.';
-        $('leaf-button').disabled = true;
+        const diseaseSendButton = $('disease-chat-button');
+        if (diseaseSendButton) diseaseSendButton.disabled = true;
         setLoading('leaf-status', true, 'Checking video and selecting clear leaf frames...');
 
         try {
@@ -2490,38 +4263,80 @@
           videoFramesForAnalysis = frames;
           retakeMode = nameBase.startsWith('recorded') ? 'video' : 'upload-video';
           $('retake-actions').hidden = false;
+          $('retake-capture').hidden = retakeMode === 'upload-video';
+          $('disease-remove').hidden = false;
+          $('disease-input-preview').hidden = false;
+          $('disease-input-preview').classList.add('visible');
+          $('disease-input-preview-image').src = URL.createObjectURL(frames[0].blob);
           $('leaf-status').classList.remove('error');
-          $('leaf-status').textContent = `${frames.length} clear frames ready. Click Detect disease to analyze.`;
+          $('leaf-status').textContent = `${frames.length} clear frames ready. Send a question or analyze this attachment.`;
         } catch (error) {
           setError('leaf-status', error.message || 'Could not process the video. Please try again.');
         } finally {
-          $('leaf-button').disabled = false;
+          const diseaseSendButton = $('disease-chat-button');
+          if (diseaseSendButton) diseaseSendButton.disabled = false;
           setLoading('leaf-status', false);
         }
       }
 
-      function selectFile(file) {
+      async function compressDiseasePhoto(file) {
+        if (file.size <= 4_000_000) return file;
+        const url = URL.createObjectURL(file);
+        try {
+          const image = new Image();
+          image.src = url;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 1280 / Math.max(image.naturalWidth, image.naturalHeight));
+          canvas.width = Math.round(image.naturalWidth * scale);
+          canvas.height = Math.round(image.naturalHeight * scale);
+          canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+          const blob = await canvasBlob(canvas, .72);
+          return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      async function selectFile(file) {
         if (!file) return;
         if (!file.type.startsWith('image/')) {
           setError('leaf-status', 'Choose an image file.');
           return;
         }
-        if (file.size > 8_000_000) {
-          setError('leaf-status', 'The image is larger than 8 MB.');
+        if (file.size > 12_000_000) {
+          setError('leaf-status', 'The selected image is too large. Choose an image under 12 MB.');
           return;
         }
-        stopCamera(true);
-        stopRecordedVideo(true);
-        $('video-panel').hidden = true;
-        $('frame-gallery').replaceChildren();
-        videoFramesForAnalysis = [];
-        selectedFile = file;
-        retakeMode = 'photo';
-        $('retake-actions').hidden = false;
-        $('preview').src = URL.createObjectURL(file);
-        $('preview').classList.add('visible');
-        $('leaf-status').classList.remove('error');
-        $('leaf-status').textContent = `${file.name} selected`;
+        setLoading('leaf-status', true, 'Compressing image...');
+        try {
+          const compressed = await compressDiseasePhoto(file);
+          if (compressed.size > 4_000_000) {
+            throw new Error('Could not compress the image under 4 MB. Choose a smaller photo.');
+          }
+          stopCamera(true);
+          stopRecordedVideo(true);
+          $('video-panel').hidden = true;
+          $('frame-gallery').replaceChildren();
+          videoFramesForAnalysis = [];
+          selectedFile = compressed;
+          retakeMode = null;
+          $('retake-actions').hidden = false;
+          $('retake-capture').hidden = true;
+          $('disease-remove').hidden = false;
+          $('preview').src = URL.createObjectURL(compressed);
+          $('preview').classList.add('visible');
+          $('preview').hidden = false;
+          $('disease-input-preview').hidden = false;
+          $('disease-input-preview').classList.add('visible');
+          $('disease-input-preview-image').src = URL.createObjectURL(compressed);
+          $('leaf-status').classList.remove('error');
+          $('leaf-status').textContent = `${compressed.name} selected and ready`;
+        } catch (error) {
+          setError('leaf-status', error.message || 'Could not prepare the photo.');
+        } finally {
+          setLoading('leaf-status', false);
+        }
       }
 
       async function selectVideo(file) {
@@ -2551,28 +4366,122 @@
         }
       }
 
-      async function leaf() {
-        if (videoFramesForAnalysis.length) {
-          const form = new FormData();
-          videoFramesForAnalysis.forEach(frame => form.append('photos', frame.blob, frame.name));
-          form.append('lang', lang()[0]);
-          $('leaf-button').disabled = true;
-          const data = await api('/api/disease', 'leaf-status', { method: 'POST', body: form });
-          $('leaf-button').disabled = false;
-          if (data) renderAIText($('leaf-output'), data.answer);
+      function removeDiseaseAttachment() {
+        selectedFile = null;
+        videoFramesForAnalysis = [];
+        $('frame-gallery').replaceChildren();
+        $('preview').classList.remove('visible');
+        $('preview').removeAttribute('src');
+        $('preview').hidden = true;
+        $('retake-actions').hidden = true;
+        $('retake-capture').hidden = true;
+        $('disease-input-preview').classList.remove('visible');
+        $('disease-input-preview').hidden = true;
+        $('disease-input-preview-image').removeAttribute('src');
+        retakeMode = null;
+        $('leaf-status').classList.remove('error');
+        $('leaf-status').textContent = 'Attachment removed.';
+      }
+
+      function addDiseaseBubble(text, type) {
+        const bubble = document.createElement('div');
+        bubble.className = `disease-bubble ${type}`;
+        bubble.textContent = text;
+        const chat = $('disease-chat');
+        const greeting = chat.querySelector('.disease-greeting');
+        if (greeting) greeting.remove();
+        chat.append(bubble);
+        chat.scrollTop = chat.scrollHeight;
+      }
+
+      function addDiseaseTyping() {
+        const bubble = document.createElement('div');
+        bubble.id = 'disease-typing';
+        bubble.className = 'disease-bubble assistant typing-bubble';
+        bubble.setAttribute('aria-label', 'Krishi Sathi is typing');
+        bubble.innerHTML = '<span></span><span></span><span></span>';
+        $('disease-chat').append(bubble);
+        $('disease-chat').scrollTop = $('disease-chat').scrollHeight;
+      }
+
+      function closeDiseaseMenu() {
+        if (!$('disease-menu')) return;
+        $('disease-menu').hidden = true;
+        $('disease-plus').setAttribute('aria-expanded', 'false');
+      }
+
+      function newDiseaseChat() {
+        diseaseHistory = [];
+        stopCamera(true);
+        stopRecordedVideo(true);
+        removeDiseaseAttachment();
+        closeDiseaseMenu();
+        removeDiseaseTyping();
+        $('disease-chat').replaceChildren();
+        const greeting = document.createElement('div');
+        greeting.id = 'disease-greeting';
+        greeting.className = 'disease-greeting';
+        const icon = document.createElement('div');
+        icon.className = 'disease-greeting-icon';
+        icon.textContent = '🍃';
+        const heading = document.createElement('h3');
+        heading.textContent = 'Hello Farmer, how can I help your crop today?';
+        const examples = document.createElement('div');
+        examples.className = 'disease-example-list';
+        ['Why are my leaves turning yellow?', 'How do I prevent leaf blight?', 'What pest is damaging my crop?'].forEach(text => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'disease-example';
+          button.textContent = text;
+          button.addEventListener('click', () => {
+            $('disease-q').value = text;
+            sendDiseaseChat();
+          });
+          examples.append(button);
+        });
+        greeting.append(icon, heading, examples);
+        $('disease-chat').append(greeting);
+        $('disease-q').value = '';
+        $('leaf-status').classList.remove('error');
+        $('leaf-status').textContent = '';
+        $('disease-q').focus();
+      }
+
+      function removeDiseaseTyping() {
+        const bubble = $('disease-typing');
+        if (bubble) bubble.remove();
+      }
+
+      async function sendDiseaseChat() {
+        const message = $('disease-q').value.trim();
+        if (!message && !selectedFile && !videoFramesForAnalysis.length) {
+          setError('leaf-status', 'Type a disease or pest question or attach a photo or video.');
+          $('disease-q').focus();
           return;
         }
-        if (!selectedFile) {
-          setError('leaf-status', 'Choose a leaf photo or upload/record a leaf video first.');
-          return;
-        }
+        $('leaf-status').classList.remove('error');
+        $('leaf-status').textContent = '';
+        addDiseaseBubble(message || 'Please analyze the attached crop photo or video frames.', 'farmer');
+        $('disease-q').value = '';
+        $('disease-chat-button').disabled = true;
+        addDiseaseTyping();
         const form = new FormData();
-        form.append('photo', selectedFile);
         form.append('lang', lang()[0]);
-        $('leaf-button').disabled = true;
+        form.append('message', message);
+        diseaseHistory.slice(-10).forEach(item => form.append('history', item));
+        if (videoFramesForAnalysis.length) {
+          videoFramesForAnalysis.forEach(frame => form.append('photos', frame.blob, frame.name));
+        } else if (selectedFile) {
+          form.append('photo', selectedFile);
+        }
         const data = await api('/api/disease', 'leaf-status', { method: 'POST', body: form });
-        $('leaf-button').disabled = false;
-        if (data) renderAIText($('leaf-output'), data.answer);
+        removeDiseaseTyping();
+        $('disease-chat-button').disabled = false;
+        if (data) {
+          addDiseaseBubble(data.answer, 'assistant');
+          diseaseHistory.push(`Farmer: ${message || 'Analyze the attached crop media.'}`, `Assistant: ${data.answer}`);
+          diseaseHistory = diseaseHistory.slice(-12);
+        }
       }
 
       function renderAIText(container, text) {
@@ -2960,7 +4869,50 @@
       $('ask-button').addEventListener('click', send);
       $('q').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
       $('listen-button').addEventListener('click', listen);
-      $('speak-button').addEventListener('click', speak);
+      $('ask-stop-listening').addEventListener('click', () => stopAskListening(true));
+      $('ask-cancel-listening').addEventListener('click', cancelAskListening);
+      syncAskMuteButton();
+      $('ask-new-chat').addEventListener('click', newAskChat);
+      document.querySelectorAll('.ask-example').forEach(button => {
+        button.addEventListener('click', () => {
+          $('q').value = button.textContent;
+          send();
+        });
+      });
+      $('ask-plus').addEventListener('click', e => {
+        e.stopPropagation();
+        const menu = $('ask-menu');
+        menu.hidden = !menu.hidden;
+        $('ask-plus').setAttribute('aria-expanded', String(!menu.hidden));
+        if (!menu.hidden) $('ask-capture-photo').focus();
+      });
+      $('ask-capture-photo').addEventListener('click', () => openAskCamera('photo'));
+      $('ask-upload-photo').addEventListener('click', () => {
+        closeAskMenu();
+        $('ask-photo').click();
+      });
+      $('ask-take-video').addEventListener('click', () => openAskCamera('video'));
+      $('ask-upload-video').addEventListener('click', () => {
+        closeAskMenu();
+        $('ask-video').click();
+      });
+      $('ask-preview-remove').addEventListener('click', removeAskAttachment);
+      $('ask-photo').addEventListener('change', e => selectAskPhoto(e.target.files[0]));
+      $('ask-video').addEventListener('change', e => selectAskVideo(e.target.files[0]));
+      $('ask-camera-close').addEventListener('click', stopAskCamera);
+      $('ask-camera-action').addEventListener('click', () => {
+        const mode = $('ask-camera-action').dataset.mode;
+        if (mode === 'photo') captureAskPhoto();
+        else if (mode === 'video') startAskVideoRecording();
+        else if (mode === 'stop-video') stopAskRecordedVideo();
+      });
+      document.addEventListener('click', e => {
+        const composer = $('ask-plus').closest('.ask-composer');
+        if (!$('ask-menu').hidden && (!composer || !composer.contains(e.target))) closeAskMenu();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeAskMenu();
+      });
       $('weather-button').addEventListener('click', () => {
         const place = $('place').value.trim();
         if (!place) {
@@ -2973,9 +4925,48 @@
       $('location-button').addEventListener('click', locate);
       $('photo').addEventListener('change', e => selectFile(e.target.files[0]));
       $('video-upload').addEventListener('change', e => selectVideo(e.target.files[0]));
-      $('leaf-button').addEventListener('click', leaf);
-      $('open-camera').addEventListener('click', startCamera);
-      $('record-video').addEventListener('click', startVideoRecording);
+      $('disease-chat-button').addEventListener('click', sendDiseaseChat);
+      $('disease-q').addEventListener('keydown', e => {
+        if (e.key === 'Enter') sendDiseaseChat();
+      });
+      $('disease-remove').addEventListener('click', removeDiseaseAttachment);
+      $('disease-new-chat').addEventListener('click', newDiseaseChat);
+      document.querySelectorAll('.disease-example').forEach(button => {
+        button.addEventListener('click', () => {
+          $('disease-q').value = button.textContent;
+          sendDiseaseChat();
+        });
+      });
+      $('disease-plus').addEventListener('click', e => {
+        e.stopPropagation();
+        const menu = $('disease-menu');
+        menu.hidden = !menu.hidden;
+        $('disease-plus').setAttribute('aria-expanded', String(!menu.hidden));
+        if (!menu.hidden) $('menu-capture-photo').focus();
+      });
+      $('menu-capture-photo').addEventListener('click', () => {
+        closeDiseaseMenu();
+        startCamera();
+      });
+      $('menu-upload-photo').addEventListener('click', () => {
+        closeDiseaseMenu();
+        $('photo').click();
+      });
+      $('menu-take-video').addEventListener('click', () => {
+        closeDiseaseMenu();
+        startVideoRecording();
+      });
+      $('menu-upload-video').addEventListener('click', () => {
+        closeDiseaseMenu();
+        $('video-upload').click();
+      });
+      document.addEventListener('click', e => {
+        const composerWrap = $('disease-plus').closest('.disease-composer-wrap');
+        if (!$('disease-menu').hidden && (!composerWrap || !composerWrap.contains(e.target))) closeDiseaseMenu();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeDiseaseMenu();
+      });
       $('stop-recording').addEventListener('click', stopRecordingVideo);
       $('cancel-recording').addEventListener('click', cancelRecordingVideo);
       $('close-recording').addEventListener('click', () => stopRecordedVideo(false));
@@ -3064,19 +5055,11 @@
 
       $('irrigation-sowing').value = new Date().toISOString().slice(0, 10);
 
-      const dropZone = $('drop-zone');
-      ['dragenter', 'dragover'].forEach(name => dropZone.addEventListener(name, e => {
-        e.preventDefault();
-        dropZone.classList.add('dragging');
-      }));
-      ['dragleave', 'drop'].forEach(name => dropZone.addEventListener(name, e => {
-        e.preventDefault();
-        dropZone.classList.remove('dragging');
-      }));
-      dropZone.addEventListener('drop', e => selectFile(e.dataTransfer.files[0]));
       window.addEventListener('pagehide', () => {
         stopCamera(true);
         stopRecordedVideo(true);
+        stopAskListening(false);
+        stopAskAudio(true);
       });
     })();
   </script>
